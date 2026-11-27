@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FX Онлайн — плагін Lampa</title>
+    <style>
+        body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 3em auto; padding: 0 1em; color: #222; }
+        code { background: #f2f2f2; padding: .15em .4em; border-radius: 4px; word-break: break-all; }
+        @media (prefers-color-scheme: dark) { body { background: #161616; color: #ddd; } code { background: #2a2a2a; } }
+    </style>
+</head>
+<body>
+    <h1>FX Онлайн</h1>
+    <p>Особистий плагін Lampa для перегляду з Filmix.</p>
+    <p>Адреса плагіна для <b>Налаштування → Розширення → Додати плагін</b>:</p>
+    <p><code id="url">fxonline.js</code></p>
+    <p>Інструкція — у файлі README.md репозиторію.</p>
+    <script>
+        document.getElementById('url').textContent = location.href.replace(/[^/]*$/, '') + 'fxonline.js';
+    </script>
+</body>
+</html>

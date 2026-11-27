@@ -1,0 +1,162 @@
+/*
+ * Перевірка плагіна без Lampa:
+ *   1) синтаксис — суворо ES5 (щоб працювало на старих Smart TV);
+ *   2) розбір реальних (знеособлених) відповідей Filmix із tools/fixtures;
+ *   3) підбір збігу картка Lampa ↔ результат пошуку Filmix.
+ *
+ * Запуск: npm run check
+ */
+'use strict';
+
+var fs = require('fs');
+var path = require('path');
+var vm = require('vm');
+var assert = require('assert');
+var acorn = require('acorn');
+
+var root = path.join(__dirname, '..');
+var code = fs.readFileSync(path.join(root, 'fxonline.js'), 'utf8');
+var fixture = function (name) {
+    return JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8'));
+};
+
+var passed = 0;
+function test(name, fn) {
+    try {
+        fn();
+        passed++;
+        console.log('  ok  ' + name);
+    } catch (e) {
+        console.error('  FAIL ' + name + '\n       ' + (e && e.message));
+        process.exitCode = 1;
+    }
+}
+
+/* 1. ES5 */
+test('синтаксис ES5', function () {
+    acorn.parse(code, { ecmaVersion: 5, sourceType: 'script' });
+});
+
+/* 2. Завантажуємо плагін у пісочницю з мінімальною заглушкою Lampa */
+var storage = {};
+var sandbox = {
+    console: console,
+    document: { getElementById: function () { return {}; } },
+    $: function () { return { length: 0 }; },
+    Lampa: {
+        Storage: {
+            get: function (k, d) { return k in storage ? storage[k] : d; },
+            set: function (k, v) { storage[k] = v; }
+        },
+        Utils: { uid: function () { return 'testdevice'; }, hash: function (s) { return String(s); } },
+        Listener: { follow: function () {} }
+    }
+};
+sandbox.window = sandbox;
+vm.createContext(sandbox);
+vm.runInContext(code, sandbox); // appready не виставлено → start() не викликається
+
+var Parser = sandbox.fxonline.parser;
+
+test('плагін експортує парсер', function () {
+    assert.ok(Parser && typeof Parser.movie === 'function');
+});
+
+/* 3. Фільм */
+var movie = fixture('post_movie.json');
+
+test('фільм: визначається як фільм', function () {
+    assert.strictEqual(Parser.isSerial(movie), false);
+});
+
+test('фільм: список озвучок і якостей', function () {
+    var list = Parser.movie(movie);
+    assert.ok(list.length >= 5, 'озвучок: ' + list.length);
+
+    var ukr = list.filter(function (v) { return /LeDoyen/.test(v.voice); })[0];
+    assert.ok(ukr, 'є LeDoyen');
+    assert.deepStrictEqual(Array.from(ukr.qualities), [2160, 1440, 1080, 720, 480]);
+    assert.ok(/_1080\.mp4$/.test(ukr.url(1080)), ukr.url(1080));
+
+    var gaps = list.filter(function (v) { return /HDrezka/.test(v.voice); })[0];
+    assert.deepStrictEqual(Array.from(gaps.qualities), [1080, 720, 480], 'порожні значення в [,,1080,...] пропущено');
+});
+
+test('фільм: ліміт якості', function () {
+    var ukr = Parser.movie(movie).filter(function (v) { return /LeDoyen/.test(v.voice); })[0];
+
+    var s = Parser.streams(ukr, 1080);
+    assert.strictEqual(s.best, 1080);
+    assert.deepStrictEqual(Object.keys(s.quality), ['1080p', '720p', '480p']);
+
+    var only4k = Parser.movie(movie).filter(function (v) { return /HDR10/.test(v.voice); })[0];
+    if (only4k) {
+        var s2 = Parser.streams(only4k, 1080);
+        assert.strictEqual(s2.best, 2160, 'якщо доступна лише 4K — беремо її');
+        assert.strictEqual(s2.quality, false);
+    }
+});
+
+/* 4. Серіал */
+var serial = fixture('post_serial.json');
+
+test('серіал: визначається як серіал', function () {
+    assert.strictEqual(Parser.isSerial(serial), true);
+});
+
+test('серіал: сезони, озвучки, серії', function () {
+    var data = Parser.serial(serial);
+    assert.strictEqual(data.seasons.length, 7);
+    assert.deepStrictEqual(Array.from(data.seasons.map(function (s) { return s.number; })), [1, 2, 3, 4, 5, 6, 7]);
+
+    var s1 = data.seasons[0];
+    assert.strictEqual(s1.voices.length, 2);
+    var ep = s1.voices[0].episodes[4];
+    assert.strictEqual(ep.season, 1);
+    assert.strictEqual(ep.episode, 5);
+    assert.deepStrictEqual(Array.from(ep.qualities), [720, 480]);
+    assert.ok(/s01e05_720\.mp4$/.test(ep.url(720)), ep.url(720));
+
+    var s7 = data.seasons[6];
+    var counts = s7.voices.map(function (v) { return v.episodes.length; });
+    assert.deepStrictEqual(Array.from(counts.sort()), [12, 13]);
+});
+
+test('серіал: Parser.streams для серії', function () {
+    var ep = Parser.serial(serial).seasons[0].voices[0].episodes[0];
+    var s = Parser.streams(ep, 2160);
+    assert.strictEqual(s.best, 720);
+    assert.deepStrictEqual(Object.keys(s.quality), ['720p', '480p']);
+});
+
+/* 5. Підбір збігу */
+var search = fixture('search_serial.json');
+
+test('пошук: «Менталіст» (TMDB) → Filmix 7179', function () {
+    var card = { name: 'Менталіст', original_name: 'The Mentalist', first_air_date: '2008-09-23' };
+    var m = Parser.pickMatch(card, search);
+    assert.ok(m && m.id === 7179);
+});
+
+test('пошук: фільм з тією ж назвою іншого року не підбирається', function () {
+    var card = { title: 'Менталіст', original_title: 'The Mentalist', release_date: '1995-01-01' };
+    assert.strictEqual(Parser.pickMatch(card, search), null);
+});
+
+test('пошук: фільм «Серце звіра» за оригінальною назвою', function () {
+    var results = [
+        { id: 1, title: 'Сердце зверя', original_title: 'Heart of the Beast', year: 2026, serial_stats: null },
+        { id: 2, title: 'Сердце зверя', original_title: 'Heart of the Beast', year: 1999, serial_stats: null },
+        { id: 3, title: 'Звір', original_title: 'Beast', year: 2026, serial_stats: null }
+    ];
+    var card = { title: 'Серце звіра', original_title: 'Heart of the Beast', release_date: '2026-09-23' };
+    assert.strictEqual(Parser.pickMatch(card, results).id, 1);
+});
+
+test('субтитри: формати', function () {
+    assert.strictEqual(Parser.subtitles({}).length, 0);
+    assert.strictEqual(Parser.subtitles({ subtitles: { ukr: 'http://a/b.vtt' } })[0].label, 'ukr');
+    assert.strictEqual(Parser.subtitles({ subs: [{ label: 'EN', url: 'http://a/en.srt' }] })[0].url, 'http://a/en.srt');
+});
+
+console.log('\n' + passed + ' перевірок пройдено' + (process.exitCode ? ', є помилки' : ''));

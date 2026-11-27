@@ -1,0 +1,13 @@
+{
+  "name": "lampa-fxonline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Особистий плагін Lampa для перегляду з Filmix",
+  "scripts": {
+    "check": "node tools/check.js",
+    "serve": "node tools/serve.js"
+  },
+  "devDependencies": {
+    "acorn": "^8.14.0"
+  }
+}

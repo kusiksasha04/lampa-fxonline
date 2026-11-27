@@ -1,0 +1,1554 @@
+/*!
+ * FX Онлайн — особистий плагін для Lampa (джерело: Filmix).
+ *
+ * Що робить:
+ *   - додає пункт «FX Онлайн» у меню «Дивитись» на картці фільму/серіалу;
+ *   - показує список озвучок (фільми) або серій з фільтром озвучки і сезону (серіали);
+ *   - додає розділ «FX Онлайн (Filmix)» у налаштування: авторизація кодом, токен, статус, якість.
+ *
+ * Токен зберігається лише локально (localStorage цього пристрою) і надсилається
+ * тільки на адресу API Filmix. Жодних сторонніх проксі чи серверів.
+ *
+ * Синтаксис навмисно ES5 (var, function), щоб плагін працював на старих Smart TV.
+ */
+(function () {
+    'use strict';
+
+    if (window.fxonline_plugin_loaded) return;
+    window.fxonline_plugin_loaded = true;
+
+    var VERSION = '1.0.0';
+    var COMPONENT = 'fxonline';
+    var TITLE = 'FX Онлайн';
+
+    var DEFAULT_API = 'http://filmixapp.cyou/api/v2/';
+
+    var KEY = {
+        token: 'fxo_token',
+        device: 'fxo_device_id',
+        profile: 'fxo_profile',
+        max_quality: 'fxo_max_quality',
+        api: 'fxo_api_url',
+        choice: 'fxo_choice',
+        match: 'fxo_match',
+        viewed: 'fxo_viewed',
+        last_voice: 'fxo_last_voice'
+    };
+
+    var QUALITY_LIST = [2160, 1440, 1080, 720, 480, 360];
+
+    /* ------------------------------------------------------------------ */
+    /*  Дрібні утиліти                                                    */
+    /* ------------------------------------------------------------------ */
+
+    function each(obj, fn) {
+        if (!obj) return;
+        if (Object.prototype.toString.call(obj) === '[object Array]') {
+            for (var i = 0; i < obj.length; i++) fn(String(i + 1), obj[i], i);
+        } else if (typeof obj === 'object') {
+            var n = 0;
+            for (var k in obj) {
+                if (Object.prototype.hasOwnProperty.call(obj, k)) fn(k, obj[k], n++);
+            }
+        }
+    }
+
+    function keysSortedNumeric(obj) {
+        var keys = [];
+        each(obj, function (k) { keys.push(k); });
+        keys.sort(function (a, b) {
+            var na = parseInt(a, 10), nb = parseInt(b, 10);
+            if (isNaN(na) || isNaN(nb)) return 0;
+            return na - nb;
+        });
+        return keys;
+    }
+
+    function find(arr, fn) {
+        for (var i = 0; i < arr.length; i++) if (fn(arr[i], i)) return arr[i];
+        return undefined;
+    }
+
+    // Екранування для вставки у шаблони Lampa (там підстановка через String.replace,
+    // тому «$» теж екрануємо, інакше він сприймається як спецсимвол заміни).
+    function esc(str) {
+        return String(str === undefined || str === null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/\$/g, '&#36;');
+    }
+
+    function normalize(str) {
+        return String(str || '')
+            .toLowerCase()
+            .replace(/ё/g, 'е')
+            .replace(/[^a-zа-яіїєґ0-9]+/gi, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function toJSON(data) {
+        if (typeof data === 'string') {
+            try { return JSON.parse(data); } catch (e) { return null; }
+        }
+        return data;
+    }
+
+    function noty(text) {
+        Lampa.Noty.show(text);
+    }
+
+    function hashTimeline(movie, season, episode) {
+        if (season) {
+            return Lampa.Utils.hash([season, season > 10 ? ':' : '', episode, movie.original_name || movie.original_title].join(''));
+        }
+        return Lampa.Utils.hash(movie.original_title || movie.original_name || '');
+    }
+
+    function cardKey(movie) {
+        return (movie.source || 'tmdb') + '_' + (movie.name ? 'tv' : 'movie') + '_' + movie.id;
+    }
+
+    function cardYear(movie) {
+        return parseInt(String(movie.release_date || movie.first_air_date || '0000').slice(0, 4), 10) || 0;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Налаштування / сховище                                            */
+    /* ------------------------------------------------------------------ */
+
+    function getToken() {
+        return String(Lampa.Storage.get(KEY.token, '') || '').trim();
+    }
+
+    function getDeviceId() {
+        var id = Lampa.Storage.get(KEY.device, '');
+        if (!id) {
+            id = Lampa.Utils.uid(16);
+            Lampa.Storage.set(KEY.device, id);
+        }
+        return id;
+    }
+
+    function getApiUrl() {
+        var url = String(Lampa.Storage.get(KEY.api, '') || '').trim() || DEFAULT_API;
+        if (url.slice(-1) !== '/') url += '/';
+        return url;
+    }
+
+    function getProfile() {
+        var p = Lampa.Storage.get(KEY.profile, '{}');
+        return p && typeof p === 'object' ? p : {};
+    }
+
+    // Максимальна якість, яку просимо у Filmix.
+    // «auto»: PRO+ → 2160, PRO → 1080, без підписки → 720.
+    function getMaxQuality() {
+        var setting = String(Lampa.Storage.get(KEY.max_quality, 'auto'));
+        if (setting !== 'auto') return parseInt(setting, 10) || 2160;
+
+        var p = getProfile();
+        if (p.is_pro_plus) return 2160;
+        if (p.is_pro) return 1080;
+        return 720;
+    }
+
+    function profileText() {
+        var p = getProfile();
+        if (!getToken()) return 'Не авторизовано';
+        if (!p.login) return 'Токен задано, статус не перевірено';
+
+        var plan = p.is_pro_plus ? 'PRO+' : p.is_pro ? 'PRO' : 'без підписки';
+        var date = p.pro_date ? ' до ' + p.pro_date : '';
+        return p.login + ' — ' + plan + (p.is_pro || p.is_pro_plus ? date : '');
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Клієнт API Filmix                                                 */
+    /* ------------------------------------------------------------------ */
+
+    function FilmixApi() {
+        var network = new Lampa.Reguest();
+
+        function devQuery(token) {
+            return 'user_dev_apk=2.0.1' +
+                '&user_dev_id=' + encodeURIComponent(getDeviceId()) +
+                '&user_dev_name=Xiaomi' +
+                '&user_dev_os=11' +
+                '&user_dev_vendor=Xiaomi' +
+                '&user_dev_token=' + encodeURIComponent(token === undefined ? getToken() : token);
+        }
+
+        function get(path, ok, fail, token) {
+            var url = getApiUrl() + path + (path.indexOf('?') === -1 ? '?' : '&') + devQuery(token);
+
+            network.timeout(15000);
+            // native(): на Android запит іде нативно (без обмежень браузера),
+            // на інших платформах — звичайний XHR (Filmix віддає CORS-заголовок «*»).
+            network.native(url, function (data) {
+                var json = toJSON(data);
+                if (json === null || json === undefined) fail && fail('Порожня відповідь від Filmix');
+                else ok(json);
+            }, function (a, c) {
+                fail && fail(network.errorDecode ? network.errorDecode(a, c) : 'Помилка мережі');
+            });
+        }
+
+        this.search = function (query, ok, fail) {
+            get('search?story=' + encodeURIComponent(query), function (json) {
+                ok(Object.prototype.toString.call(json) === '[object Array]' ? json : []);
+            }, fail);
+        };
+
+        this.post = function (id, ok, fail) {
+            get('post/' + encodeURIComponent(id), ok, fail);
+        };
+
+        this.profile = function (token, ok, fail) {
+            get('user_profile', ok, fail, token);
+        };
+
+        this.tokenRequest = function (ok, fail) {
+            get('token_request', ok, fail, '');
+        };
+
+        this.clear = function () {
+            network.clear();
+        };
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Розбір відповіді Filmix (чисті функції, без UI)                    */
+    /* ------------------------------------------------------------------ */
+
+    var Parser = {
+        // Фільм: link = ".../Name_[2160,1440,1080,720,480,].mp4"
+        movieLink: function (link) {
+            var m = String(link || '').match(/\[([\d,\s]*)\]/);
+            var qualities = [];
+            if (m) {
+                m[1].split(',').forEach(function (q) {
+                    q = parseInt(q, 10);
+                    if (q && qualities.indexOf(q) === -1) qualities.push(q);
+                });
+            }
+            qualities.sort(function (a, b) { return b - a; });
+
+            return {
+                qualities: qualities,
+                url: function (q) {
+                    return m ? link.replace(m[0], q) : link;
+                }
+            };
+        },
+
+        // Серія: link = ".../s01e01_%s.mp4", qualities = [480, 720]
+        episodeLink: function (item) {
+            var link = String(item.link || '');
+            var qualities = [];
+            each(item.qualities, function (k, q) {
+                q = parseInt(q, 10);
+                if (q && qualities.indexOf(q) === -1) qualities.push(q);
+            });
+            qualities.sort(function (a, b) { return b - a; });
+
+            // Якщо замість %s у посиланні вже стоїть [..]-шаблон, використовуємо логіку фільму.
+            if (link.indexOf('%s') === -1 && /\[[\d,\s]*\]/.test(link)) {
+                var ml = Parser.movieLink(link);
+                return { qualities: qualities.length ? qualities : ml.qualities, url: ml.url };
+            }
+
+            return {
+                qualities: qualities,
+                url: function (q) { return link.replace('%s', q); }
+            };
+        },
+
+        hasLinks: function (post) {
+            var pl = post && post.player_links;
+            if (!pl) return false;
+            var has = false;
+            each(pl.movie, function () { has = true; });
+            each(pl.playlist, function () { has = true; });
+            return has;
+        },
+
+        isSerial: function (post) {
+            var pl = post && post.player_links;
+            if (!pl || !pl.playlist) return false;
+            var has = false;
+            each(pl.playlist, function () { has = true; });
+            return has;
+        },
+
+        // → [{ voice, qualities, url(q) }]
+        movie: function (post) {
+            var out = [];
+            var list = (post.player_links && post.player_links.movie) || [];
+
+            each(list, function (k, item) {
+                if (!item || !item.link) return;
+                var parsed = Parser.movieLink(item.link);
+                out.push({
+                    voice: String(item.translation || 'Без назви'),
+                    qualities: parsed.qualities,
+                    url: parsed.url,
+                    raw: item
+                });
+            });
+
+            return out;
+        },
+
+        // → { seasons: [{ number, voices: [{ voice, episodes: [{episode, season, qualities, url(q)}] }] }] }
+        serial: function (post) {
+            var seasons = [];
+            var playlist = post.player_links.playlist;
+
+            keysSortedNumeric(playlist).forEach(function (seasonKey) {
+                var seasonNum = parseInt(seasonKey, 10) || seasons.length + 1;
+                var voicesObj = playlist[seasonKey];
+                var voices = [];
+
+                each(voicesObj, function (voiceName, episodesObj) {
+                    var episodes = [];
+
+                    keysSortedNumeric(episodesObj).forEach(function (epKey) {
+                        var item = episodesObj[epKey];
+                        if (!item || !item.link) return;
+
+                        var parsed = Parser.episodeLink(item);
+                        var epNum = parseInt(epKey, 10);
+                        var sNum = seasonNum;
+
+                        // Номер серії/сезону з імені файлу (s01e05_...) надійніший за ключ.
+                        var sm = String(item.link).match(/s(\d+)e(\d+)/i);
+                        if (sm) {
+                            sNum = parseInt(sm[1], 10) || sNum;
+                            epNum = parseInt(sm[2], 10) || epNum;
+                        }
+
+                        episodes.push({
+                            season: sNum,
+                            episode: epNum || episodes.length + 1,
+                            label: epKey,
+                            qualities: parsed.qualities,
+                            url: parsed.url,
+                            raw: item
+                        });
+                    });
+
+                    if (episodes.length) voices.push({ voice: String(voiceName), episodes: episodes });
+                });
+
+                if (voices.length) seasons.push({ number: seasonNum, voices: voices });
+            });
+
+            return { seasons: seasons };
+        },
+
+        // Набір посилань для плеєра з урахуванням ліміту якості.
+        streams: function (entry, maxQuality) {
+            var allowed = entry.qualities.filter(function (q) { return q <= maxQuality; });
+            if (!allowed.length && entry.qualities.length) {
+                allowed = [entry.qualities[entry.qualities.length - 1]];
+            }
+
+            var quality = {};
+            allowed.forEach(function (q) { quality[q + 'p'] = entry.url(q); });
+
+            return {
+                best: allowed[0] || 0,
+                url: allowed.length ? entry.url(allowed[0]) : entry.url(''),
+                quality: allowed.length > 1 ? quality : false
+            };
+        },
+
+        // Субтитри: у відповідях Filmix, які ми бачили, окремих файлів субтитрів немає.
+        // Якщо колись з'являться — підхоплюємо типові формати.
+        subtitles: function (raw) {
+            var out = [];
+            var src = raw && (raw.subtitles || raw.subtitle || raw.subs);
+            if (!src) return out;
+
+            if (typeof src === 'string') {
+                out.push({ label: 'Субтитри', url: src });
+            } else {
+                each(src, function (k, v) {
+                    if (typeof v === 'string') out.push({ label: isNaN(parseInt(k, 10)) ? k : 'Субтитри ' + k, url: v });
+                    else if (v && (v.url || v.link || v.file)) out.push({ label: v.label || v.lang || v.name || k, url: v.url || v.link || v.file });
+                });
+            }
+            return out;
+        },
+
+        // Вибір найкращого збігу між карткою Lampa і результатами пошуку Filmix.
+        pickMatch: function (movie, results) {
+            var year = cardYear(movie);
+            var serial = !!movie.name;
+            var orig = normalize(movie.original_title || movie.original_name);
+            var title = normalize(movie.title || movie.name);
+
+            var candidates = results.filter(function (r) {
+                var y = parseInt(r.year, 10) || 0;
+                return !year || !y || Math.abs(y - year) <= 1;
+            });
+
+            function typeOk(r) {
+                var rs = !!(r.serial_stats || (r.last_episode && r.last_episode.season));
+                return rs === serial;
+            }
+
+            function exactYear(r) {
+                return year && parseInt(r.year, 10) === year;
+            }
+
+            var tests = [
+                function (r) { return orig && normalize(r.original_title) === orig && exactYear(r) && typeOk(r); },
+                function (r) { return orig && normalize(r.original_title) === orig && exactYear(r); },
+                function (r) { return title && normalize(r.title) === title && exactYear(r) && typeOk(r); },
+                function (r) { return orig && normalize(r.original_title) === orig; },
+                function (r) { return title && normalize(r.title) === title && typeOk(r); }
+            ];
+
+            for (var i = 0; i < tests.length; i++) {
+                var found = candidates.filter(tests[i]);
+                if (found.length === 1) return found[0];
+                if (found.length > 1 && i < 2) return found[0];
+            }
+
+            if (candidates.length === 1) return candidates[0];
+            return null;
+        }
+    };
+
+    /* ------------------------------------------------------------------ */
+    /*  Компонент «FX Онлайн» (екран зі списком)                          */
+    /* ------------------------------------------------------------------ */
+
+    function Component(object) {
+        var self = this;
+        var api = new FilmixApi();
+        var scroll = new Lampa.Scroll({ mask: true, over: true });
+        var files = new Lampa.Explorer(object);
+        var filter = new Lampa.Filter(object);
+
+        var movie = object.movie || {};
+        var serial = false;
+        var post = null;
+        var parsed = null;
+        var last = false;
+        var initialized = false;
+        var shown = false;
+        var images = [];
+        var tmdbEpisodes = {};
+
+        /* ---------- вибір (збережений per-картка) ---------- */
+
+        function choiceStore() {
+            return Lampa.Storage.cache(KEY.choice, 3000, {});
+        }
+
+        function getChoice() {
+            var saved = choiceStore()[cardKey(movie)] || {};
+            return {
+                season: saved.season || 0,
+                voice: saved.voice || '',
+                last_episode: saved.last_episode || {},
+                movie_voice: saved.movie_voice || ''
+            };
+        }
+
+        function saveChoice(choice) {
+            var all = choiceStore();
+            all[cardKey(movie)] = choice;
+            Lampa.Storage.set(KEY.choice, all);
+        }
+
+        /* ---------- ініціалізація ---------- */
+
+        this.create = function () {
+            return this.render();
+        };
+
+        this.initialize = function () {
+            filter.onSearch = function (value) {
+                Lampa.Activity.replace({ search: value, clarification: true });
+            };
+
+            filter.onBack = function () {
+                self.start();
+            };
+
+            filter.onSelect = function (type, a, b) {
+                if (type === 'filter') {
+                    if (a.reset) {
+                        Lampa.Select.close();
+                        var c = getChoice();
+                        c.season = 0;
+                        c.voice = '';
+                        saveChoice(c);
+                        self.display();
+                    } else if (a.stype && b) {
+                        var choice = getChoice();
+                        if (a.stype === 'season') choice.season = b.value;
+                        if (a.stype === 'voice') {
+                            choice.voice = b.value;
+                            Lampa.Storage.set(KEY.last_voice, b.value);
+                        }
+                        saveChoice(choice);
+                        self.display();
+                    }
+                } else if (type === 'sort') {
+                    // Поки одне джерело — Filmix. Структура готова для інших балансерів.
+                    Lampa.Select.close();
+                    self.start();
+                }
+            };
+
+            if (filter.addButtonBack) filter.addButtonBack();
+
+            filter.render().find('.filter--sort span').text('Джерело');
+
+            files.appendFiles(scroll.render());
+            files.appendHead(filter.render());
+
+            scroll.body().addClass('torrent-list');
+            scroll.minus(files.render().find('.explorer__files-head'));
+
+            this.buildFilter();
+            this.load();
+        };
+
+        /* ---------- пошук і завантаження ---------- */
+
+        this.load = function () {
+            this.reset();
+            this.loading(true);
+
+            var matches = Lampa.Storage.cache(KEY.match, 3000, {});
+            var key = cardKey(movie);
+
+            // Ручне уточнення пошуку — завжди шукаємо заново і даємо вибрати.
+            if (object.clarification) {
+                api.search(object.search, function (results) {
+                    if (!results.length) return self.empty('За запитом «' + object.search + '» нічого не знайдено');
+                    var picked = results.length === 1 ? results[0] : null;
+                    if (picked) self.openPost(picked.id, true);
+                    else self.similars(results);
+                }, self.fail);
+                return;
+            }
+
+            if (matches[key]) return this.openPost(matches[key], false);
+
+            var queries = [];
+            [movie.original_title || movie.original_name, movie.title || movie.name].forEach(function (q) {
+                if (q && queries.indexOf(q) === -1) queries.push(q);
+            });
+
+            var collected = [];
+
+            function next(i) {
+                if (i >= queries.length) {
+                    if (collected.length) {
+                        var match = Parser.pickMatch(movie, collected);
+                        if (match) return self.openPost(match.id, true);
+                        return self.similars(collected);
+                    }
+                    return self.empty('На Filmix не знайдено «' + (movie.title || movie.name || '') + '»');
+                }
+
+                api.search(queries[i], function (results) {
+                    results.forEach(function (r) {
+                        if (!find(collected, function (c) { return c.id === r.id; })) collected.push(r);
+                    });
+
+                    var match = Parser.pickMatch(movie, collected);
+                    if (match) self.openPost(match.id, true);
+                    else next(i + 1);
+                }, function (err) {
+                    if (i + 1 < queries.length) next(i + 1);
+                    else self.fail(err);
+                });
+            }
+
+            next(0);
+        };
+
+        this.openPost = function (id, remember) {
+            this.loading(true);
+
+            api.post(id, function (json) {
+                if (!json || !json.player_links) return self.empty('Filmix не повернув посилань для цього тайтлу');
+
+                if (remember) {
+                    var matches = Lampa.Storage.cache(KEY.match, 3000, {});
+                    matches[cardKey(movie)] = id;
+                    Lampa.Storage.set(KEY.match, matches);
+                }
+
+                post = json;
+                serial = Parser.isSerial(json);
+                parsed = serial ? Parser.serial(json) : Parser.movie(json);
+
+                // Filmix не віддає посилання на запити з «браузерним» User-Agent.
+                // На Android запити нативні, деінде потрібен власний проксі (див. README).
+                if (!Parser.hasLinks(json)) {
+                    var usesProxy = getApiUrl() !== DEFAULT_API;
+                    if (!Lampa.Platform.is('android') && !usesProxy) {
+                        return self.empty('Filmix знайшов «' + (json.title || '') + '», але не віддав посилання цьому пристрою. ' +
+                            'Filmix блокує запити з браузерів та Smart TV — потрібен ваш власний проксі ' +
+                            '(Налаштування → FX Онлайн (Filmix) → Адреса API / ваш проксі, інструкція в README).', 'Немає посилань');
+                    }
+                    return self.empty('Filmix не повернув посилань для «' + (json.title || '') + '». Перевірте токен і підписку.', 'Немає посилань');
+                }
+
+                if (!getToken()) noty('FX Онлайн: токен Filmix не задано — якість буде обмежена');
+
+                self.display();
+            }, self.fail);
+        };
+
+        /* ---------- фільтр ---------- */
+
+        this.buildFilter = function (filterItems) {
+            var select = [];
+
+            if (filterItems) {
+                select.push({ title: 'Скинути фільтр', reset: true });
+
+                if (filterItems.voice && filterItems.voice.length) {
+                    select.push({
+                        title: 'Переклад',
+                        subtitle: filterItems.voice_current,
+                        stype: 'voice',
+                        items: filterItems.voice
+                    });
+                }
+
+                if (filterItems.season && filterItems.season.length) {
+                    select.push({
+                        title: 'Сезон',
+                        subtitle: filterItems.season_current,
+                        stype: 'season',
+                        items: filterItems.season
+                    });
+                }
+            }
+
+            filter.set('filter', select.length > 1 ? select : []);
+            filter.set('sort', [{ title: 'Filmix', source: 'filmix', selected: true }]);
+
+            var chosen = [];
+            if (filterItems && filterItems.season_current) chosen.push(filterItems.season_current);
+            if (filterItems && filterItems.voice_current) chosen.push(filterItems.voice_current);
+
+            filter.chosen('filter', chosen);
+            filter.chosen('sort', ['Filmix']);
+        };
+
+        /* ---------- відображення ---------- */
+
+        this.display = function () {
+            this.reset();
+
+            if (!parsed) return this.empty();
+
+            if (serial) this.displaySerial();
+            else this.displayMovie();
+        };
+
+        this.displayMovie = function () {
+            this.buildFilter(null);
+
+            if (!parsed.length) return this.empty('Немає доступних озвучок');
+
+            var max = getMaxQuality();
+            var choice = getChoice();
+
+            var items = parsed.map(function (entry) {
+                var s = Parser.streams(entry, max);
+                return {
+                    title: entry.voice,
+                    voice: entry.voice,
+                    quality: s.best ? s.best + 'p' : '',
+                    entry: entry
+                };
+            });
+
+            items.forEach(function (item) {
+                var hash = hashTimeline(movie);
+                var info = [];
+                if (movie.release_date) info.push(Lampa.Utils.parseTime(movie.release_date).full);
+                info.push(item.voice);
+
+                self.drawItem({
+                    item: item,
+                    hash_timeline: hash,
+                    hash_viewed: Lampa.Utils.hash(hash + '|' + item.voice),
+                    timeline: Lampa.Timeline.view(hash, Lampa.Timeline.link(movie)),
+                    time: movie.runtime ? Lampa.Utils.secondsToTime(movie.runtime * 60, true) : (post.duration ? Lampa.Utils.secondsToTime(post.duration * 60, true) : ''),
+                    info: info,
+                    image: movie.backdrop_path ? Lampa.TMDB.image('t/p/w300' + movie.backdrop_path) : '',
+                    focus: choice.movie_voice === item.voice,
+                    playlist: null,
+                    onMark: function () {
+                        var c = getChoice();
+                        c.movie_voice = item.voice;
+                        saveChoice(c);
+                    }
+                });
+            });
+
+            this.finish();
+        };
+
+        this.displaySerial = function () {
+            var seasons = parsed.seasons;
+            if (!seasons.length) {
+                this.buildFilter(null);
+                return this.empty('Немає доступних серій');
+            }
+
+            var choice = getChoice();
+
+            // Сезон
+            var season = find(seasons, function (s) { return s.number === choice.season; }) || seasons[0];
+
+            // Озвучка: збережена для цього серіалу → остання вибрана взагалі → перша
+            var preferred = choice.voice || Lampa.Storage.get(KEY.last_voice, '');
+            var voice = find(season.voices, function (v) { return v.voice === preferred; }) ||
+                find(season.voices, function (v) { return normalize(v.voice) === normalize(preferred); }) ||
+                season.voices[0];
+
+            choice.season = season.number;
+            choice.voice = voice.voice;
+            saveChoice(choice);
+
+            this.buildFilter({
+                season: seasons.map(function (s) {
+                    return { title: 'Сезон ' + s.number, value: s.number, selected: s.number === season.number };
+                }),
+                season_current: 'Сезон ' + season.number,
+                voice: season.voices.map(function (v) {
+                    return { title: v.voice, value: v.voice, selected: v.voice === voice.voice };
+                }),
+                voice_current: voice.voice
+            });
+
+            this.getEpisodes(season.number, function (tmdb) {
+                var max = getMaxQuality();
+                var playlist = [];
+                var rows = [];
+
+                voice.episodes.forEach(function (ep) {
+                    var meta = find(tmdb, function (e) { return e.episode_number === ep.episode; });
+                    var s = Parser.streams(ep, max);
+                    var hash = hashTimeline(movie, ep.season, ep.episode);
+                    var title = 'Серія ' + ep.episode + (meta && meta.name && meta.name.indexOf(String(ep.episode)) === -1 ? ' — ' + meta.name : '');
+
+                    var info = [];
+                    if (meta && meta.vote_average) info.push('<span class="fxo-rate">★ ' + parseFloat(meta.vote_average).toFixed(1) + '</span>');
+                    if (meta && meta.air_date) info.push(Lampa.Utils.parseTime(meta.air_date).full);
+                    info.push(voice.voice);
+
+                    var row = {
+                        item: {
+                            title: title,
+                            voice: voice.voice,
+                            season: ep.season,
+                            episode: ep.episode,
+                            quality: s.best ? s.best + 'p' : '',
+                            entry: ep
+                        },
+                        hash_timeline: hash,
+                        hash_viewed: Lampa.Utils.hash(hash + '|' + voice.voice),
+                        timeline: Lampa.Timeline.view(hash, Lampa.Timeline.link(movie, ep.season, ep.episode)),
+                        time: meta && meta.runtime ? Lampa.Utils.secondsToTime(meta.runtime * 60, true) : '',
+                        info: info,
+                        image: meta && meta.still_path ? Lampa.TMDB.image('t/p/w300' + meta.still_path) : '',
+                        episode_number: ep.episode,
+                        focus: choice.last_episode[season.number] === ep.episode,
+                        playlist: playlist,
+                        onMark: function () {
+                            var c = getChoice();
+                            c.last_episode[season.number] = ep.episode;
+                            saveChoice(c);
+                        }
+                    };
+
+                    rows.push(row);
+                    playlist.push(self.playElement(row));
+                });
+
+                rows.forEach(function (row) { self.drawItem(row); });
+
+                self.finish();
+            });
+        };
+
+        // Назви/кадри серій з TMDB (якщо картка з TMDB).
+        this.getEpisodes = function (season, call) {
+            if (tmdbEpisodes[season]) return call(tmdbEpisodes[season]);
+
+            var src = movie.source || 'tmdb';
+            if (typeof movie.id !== 'number' || !movie.name || (src !== 'tmdb' && src !== 'cub')) return call([]);
+
+            Lampa.Api.sources.tmdb.get('tv/' + movie.id + '/season/' + season, {}, function (data) {
+                tmdbEpisodes[season] = (data && data.episodes) || [];
+                call(tmdbEpisodes[season]);
+            }, function () {
+                call([]);
+            });
+        };
+
+        this.playElement = function (row) {
+            var s = Parser.streams(row.item.entry, getMaxQuality());
+            var el = {
+                title: serial ? (movie.name || movie.title) + ' — ' + row.item.title : (movie.title || movie.name) + ' (' + row.item.voice + ')',
+                url: s.url,
+                timeline: row.timeline,
+                card: movie
+            };
+            if (s.quality) el.quality = s.quality;
+
+            var subs = Parser.subtitles(row.item.entry.raw);
+            if (subs.length) el.subtitles = subs;
+
+            if (serial) {
+                el.season = row.item.season;
+                el.episode = row.item.episode;
+            }
+            return el;
+        };
+
+        this.drawItem = function (row) {
+            var item = row.item;
+            var viewedList = Lampa.Storage.cache(KEY.viewed, 5000, []);
+
+            var html = Lampa.Template.get('fxo_item', {
+                title: esc(item.title),
+                time: esc(row.time || ''),
+                quality: esc(item.quality),
+                info: row.info.map(function (i, n) {
+                    // рейтинг уже містить безпечну розмітку, решту екрануємо
+                    return i.indexOf('<span class="fxo-rate">') === 0 ? i : '<span>' + esc(i) + '</span>';
+                }).join('<span class="fxo-split">●</span>')
+            });
+
+            var imgBox = html.find('.fxo-item__img');
+            var loader = html.find('.fxo-item__loader');
+            var label = row.episode_number ? ('0' + row.episode_number).slice(-2) : '';
+
+            if (row.image) {
+                var img = html.find('img')[0];
+                img.onload = function () {
+                    imgBox.addClass('fxo-item__img--loaded');
+                    loader.remove();
+                    if (label) imgBox.append('<div class="fxo-item__episode">' + label + '</div>');
+                };
+                img.onerror = function () {
+                    loader.remove();
+                    if (label) imgBox.append('<div class="fxo-item__episode">' + label + '</div>');
+                };
+                img.src = row.image;
+                images.push(img);
+            } else {
+                loader.remove();
+                if (label) imgBox.append('<div class="fxo-item__episode">' + label + '</div>');
+            }
+
+            html.find('.fxo-item__timeline').append(Lampa.Timeline.render(row.timeline));
+
+            function setViewedIcon(on) {
+                html.find('.fxo-item__viewed').remove();
+                if (on) imgBox.append('<div class="fxo-item__viewed">' + Lampa.Template.get('icon_viewed', {}, true) + '</div>');
+            }
+
+            setViewedIcon(viewedList.indexOf(row.hash_viewed) !== -1);
+
+            row.mark = function () {
+                var list = Lampa.Storage.cache(KEY.viewed, 5000, []);
+                if (list.indexOf(row.hash_viewed) === -1) {
+                    list.push(row.hash_viewed);
+                    Lampa.Storage.set(KEY.viewed, list);
+                }
+                setViewedIcon(true);
+                if (row.onMark) row.onMark();
+            };
+
+            row.unmark = function () {
+                var list = Lampa.Storage.cache(KEY.viewed, 5000, []);
+                var i = list.indexOf(row.hash_viewed);
+                if (i !== -1) {
+                    list.splice(i, 1);
+                    Lampa.Storage.set(KEY.viewed, list);
+                }
+                setViewedIcon(false);
+            };
+
+            row.timeclear = function () {
+                row.timeline.percent = 0;
+                row.timeline.time = 0;
+                row.timeline.duration = 0;
+                Lampa.Timeline.update(row.timeline);
+            };
+
+            html.on('hover:enter', function () {
+                self.play(row);
+            }).on('hover:focus', function (e) {
+                last = e.target;
+                scroll.update($(e.target), true);
+            }).on('hover:long', function () {
+                self.contextMenu(row);
+            });
+
+            if (row.focus) last = html[0];
+
+            scroll.append(html);
+        };
+
+        this.play = function (row) {
+            var first = this.playElement(row);
+
+            if (!first.url) return noty('Не вдалося отримати посилання');
+
+            if (movie.id) Lampa.Favorite.add('history', movie, 100);
+
+            if (row.playlist && row.playlist.length > 1) {
+                // Плеєлист — для ручного перемикання серій у плеєрі.
+                var list = row.playlist.map(function (p) {
+                    return p.season === first.season && p.episode === first.episode ? first : p;
+                });
+                first.playlist = list;
+                Lampa.Player.play(first);
+                Lampa.Player.playlist(list);
+            } else {
+                Lampa.Player.play(first);
+                Lampa.Player.playlist([first]);
+            }
+
+            row.mark();
+        };
+
+        this.contextMenu = function (row) {
+            var enabled = Lampa.Controller.enabled().name;
+            var s = Parser.streams(row.item.entry, getMaxQuality());
+            var menu = [];
+
+            if (Lampa.Platform.is('android')) menu.push({ title: 'Запустити — Android плеєр', player: 'android' });
+            if (Lampa.Platform.is('webos')) menu.push({ title: 'Запустити — WebOS плеєр', player: 'webos' });
+            menu.push({ title: 'Запустити — плеєр Lampa', player: 'lampa' });
+
+            menu.push({ title: 'Відео', separator: true });
+            menu.push({ title: 'Позначити переглянутим', mark: true });
+            menu.push({ title: 'Зняти позначку', unmark: true });
+            menu.push({ title: 'Скинути тайм-код', timeclear: true });
+            menu.push({ title: 'Копіювати посилання', copylink: true });
+
+            Lampa.Select.show({
+                title: 'Дія',
+                items: menu,
+                onBack: function () {
+                    Lampa.Controller.toggle(enabled);
+                },
+                onSelect: function (a) {
+                    if (a.mark) row.mark();
+                    if (a.unmark) row.unmark();
+                    if (a.timeclear) row.timeclear();
+
+                    Lampa.Controller.toggle(enabled);
+
+                    if (a.player) {
+                        Lampa.Player.runas(a.player);
+                        self.play(row);
+                    }
+
+                    if (a.copylink) {
+                        var links = [];
+                        if (s.quality) each(s.quality, function (q, url) { links.push({ title: q, url: url }); });
+                        else links.push({ title: s.best ? s.best + 'p' : 'Посилання', url: s.url });
+
+                        Lampa.Select.show({
+                            title: 'Посилання',
+                            items: links,
+                            onBack: function () { Lampa.Controller.toggle(enabled); },
+                            onSelect: function (b) {
+                                Lampa.Utils.copyTextToClipboard(b.url, function () {
+                                    noty('Посилання скопійовано');
+                                }, function () {
+                                    noty('Помилка копіювання');
+                                });
+                                Lampa.Controller.toggle(enabled);
+                            }
+                        });
+                    }
+                }
+            });
+        };
+
+        // Кілька схожих результатів — даємо вибрати вручну.
+        this.similars = function (results) {
+            this.reset();
+            this.buildFilter(null);
+
+            results.forEach(function (r) {
+                var info = [];
+                if (r.year) info.push(String(r.year));
+                if (r.countries && r.countries.length) info.push(r.countries.join(', '));
+                if (r.categories && r.categories.length) info.push(r.categories.slice(0, 3).join(', '));
+                if (r.quality) info.push(String(r.quality));
+
+                var name = r.title + (r.original_title && r.original_title !== r.title ? ' / ' + r.original_title : '');
+                var html = Lampa.Template.get('fxo_folder', {
+                    title: esc(name),
+                    info: info.map(function (i) { return '<span>' + esc(i) + '</span>'; }).join('<span class="fxo-split">●</span>')
+                });
+
+                html.on('hover:enter', function () {
+                    self.openPost(r.id, true);
+                }).on('hover:focus', function (e) {
+                    last = e.target;
+                    scroll.update($(e.target), true);
+                });
+
+                scroll.append(html);
+            });
+
+            this.finish();
+        };
+
+        this.empty = function (text, title) {
+            this.reset();
+
+            var html = Lampa.Template.get('fxo_empty', {
+                title: esc(title || 'Нічого не знайдено'),
+                text: esc(text || 'Спробуйте уточнити пошук')
+            });
+
+            html.find('.fxo-empty__search').on('hover:enter', function () {
+                filter.render().find('.filter--search').trigger('hover:enter');
+            });
+
+            html.find('.selector').on('hover:focus', function (e) {
+                last = e.target;
+            });
+
+            scroll.append(html);
+            this.finish();
+        };
+
+        this.fail = function (err) {
+            self.reset();
+
+            var html = Lampa.Template.get('fxo_empty', {
+                title: 'Filmix не відповідає',
+                text: esc(err || 'Помилка мережі') + '<br>Перевірте інтернет, токен або адресу API у налаштуваннях.'
+            });
+
+            html.find('.fxo-empty__search').text('Спробувати ще').on('hover:enter', function () {
+                self.load();
+            });
+
+            html.find('.selector').on('hover:focus', function (e) {
+                last = e.target;
+            });
+
+            scroll.append(html);
+            self.finish();
+        };
+
+        // Перший показ — передаємо фокус екрану; далі лише оновлюємо колекцію,
+        // якщо фокус уже в списку (щоб не закривати відкрите меню фільтра).
+        this.finish = function () {
+            this.activity.loader(false);
+
+            if (!shown) {
+                shown = true;
+                this.activity.toggle();
+            } else {
+                Lampa.Controller.enable('content');
+            }
+        };
+
+        this.reset = function () {
+            last = false;
+            images.forEach(function (img) {
+                img.onload = function () {};
+                img.onerror = function () {};
+                img.src = '';
+            });
+            images = [];
+            scroll.clear();
+            scroll.reset && scroll.reset();
+        };
+
+        this.loading = function (status) {
+            this.activity.loader(status ? true : false);
+        };
+
+        /* ---------- керування пультом ---------- */
+
+        this.start = function () {
+            if (Lampa.Activity.active().activity !== this.activity) return;
+
+            if (!initialized) {
+                initialized = true;
+                this.initialize();
+            }
+
+            Lampa.Background.immediately(Lampa.Utils.cardImgBackgroundBlur(movie));
+
+            Lampa.Controller.add('content', {
+                toggle: function () {
+                    Lampa.Controller.collectionSet(scroll.render(), files.render());
+                    Lampa.Controller.collectionFocus(last || false, scroll.render());
+                },
+                up: function () {
+                    if (Navigator.canmove('up')) Navigator.move('up');
+                    else Lampa.Controller.toggle('head');
+                },
+                down: function () {
+                    Navigator.move('down');
+                },
+                right: function () {
+                    if (Navigator.canmove('right')) Navigator.move('right');
+                    else if (filter.get('filter').length) filter.show('Фільтр', 'filter');
+                },
+                left: function () {
+                    if (Navigator.canmove('left')) Navigator.move('left');
+                    else Lampa.Controller.toggle('menu');
+                },
+                back: this.back
+            });
+
+            Lampa.Controller.toggle('content');
+        };
+
+        this.render = function () {
+            return files.render();
+        };
+
+        this.back = function () {
+            Lampa.Activity.backward();
+        };
+
+        this.pause = function () {};
+        this.stop = function () {};
+
+        this.destroy = function () {
+            api.clear();
+            this.reset();
+            files.destroy();
+            scroll.destroy();
+            filter.destroy && filter.destroy();
+            post = null;
+            parsed = null;
+        };
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Шаблони і стилі                                                   */
+    /* ------------------------------------------------------------------ */
+
+    function addTemplates() {
+        Lampa.Template.add('fxo_item',
+            '<div class="fxo-item selector">' +
+                '<div class="fxo-item__img"><img alt=""><div class="fxo-item__loader"></div></div>' +
+                '<div class="fxo-item__body">' +
+                    '<div class="fxo-item__head">' +
+                        '<div class="fxo-item__title">{title}</div>' +
+                        '<div class="fxo-item__time">{time}</div>' +
+                    '</div>' +
+                    '<div class="fxo-item__timeline"></div>' +
+                    '<div class="fxo-item__footer">' +
+                        '<div class="fxo-item__info">{info}</div>' +
+                        '<div class="fxo-item__quality">{quality}</div>' +
+                    '</div>' +
+                '</div>' +
+            '</div>');
+
+        Lampa.Template.add('fxo_folder',
+            '<div class="fxo-item fxo-item--folder selector">' +
+                '<div class="fxo-item__folder">' +
+                    '<svg viewBox="0 0 128 112" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                        '<rect y="20" width="128" height="92" rx="13" fill="white"></rect>' +
+                        '<path d="M29.9963 8H98.0037C96.0446 3.3021 91.4079 0 86 0H42C36.5921 0 31.9555 3.3021 29.9963 8Z" fill="white" fill-opacity="0.23"></path>' +
+                        '<rect x="11" y="8" width="106" height="76" rx="13" fill="white" fill-opacity="0.51"></rect>' +
+                    '</svg>' +
+                '</div>' +
+                '<div class="fxo-item__body">' +
+                    '<div class="fxo-item__title">{title}</div>' +
+                    '<div class="fxo-item__footer"><div class="fxo-item__info">{info}</div></div>' +
+                '</div>' +
+            '</div>');
+
+        Lampa.Template.add('fxo_empty',
+            '<div class="fxo-empty">' +
+                '<div class="fxo-empty__title">{title}</div>' +
+                '<div class="fxo-empty__text">{text}</div>' +
+                '<div class="fxo-empty__buttons"><div class="fxo-empty__search selector">Уточнити пошук</div></div>' +
+            '</div>');
+    }
+
+    var CSS =
+        '.fxo-item{position:relative;border-radius:.3em;background-color:rgba(0,0,0,.3);display:flex;will-change:transform}' +
+        '.fxo-item+.fxo-item{margin-top:1.5em}' +
+        '.fxo-item__img{position:relative;width:13em;flex-shrink:0;min-height:8.2em;border-radius:.3em;background:rgba(255,255,255,.05)}' +
+        '.fxo-item__img>img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:.3em;opacity:0;transition:opacity .3s}' +
+        '.fxo-item__img--loaded>img{opacity:1}' +
+        '.fxo-item__loader{position:absolute;top:50%;left:50%;width:2em;height:2em;margin:-1em 0 0 -1em;background:url(./img/loader.svg) no-repeat center;background-size:contain}' +
+        '.fxo-item__episode{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:2em;text-shadow:0 0 .4em rgba(0,0,0,.6)}' +
+        '.fxo-item__viewed{position:absolute;top:1em;left:1em;background:rgba(0,0,0,.45);border-radius:100%;padding:.25em;font-size:.76em}' +
+        '.fxo-item__viewed>svg{width:1.5em!important;height:1.5em!important}' +
+        '.fxo-item__body{padding:1.2em;line-height:1.3;flex-grow:1;position:relative;min-width:0}' +
+        '.fxo-item__head,.fxo-item__footer{display:flex;justify-content:space-between;align-items:center}' +
+        '.fxo-item__title{font-size:1.7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+        '.fxo-item__time{padding-left:2em;white-space:nowrap}' +
+        '.fxo-item__timeline{margin:.8em 0}' +
+        '.fxo-item__timeline>.time-line{display:block!important}' +
+        '.fxo-item__info{display:flex;align-items:center;overflow:hidden;white-space:nowrap}' +
+        '.fxo-item__info>span{overflow:hidden;text-overflow:ellipsis}' +
+        '.fxo-item__quality{padding-left:1em;white-space:nowrap}' +
+        '.fxo-item__folder{padding:1em;flex-shrink:0}' +
+        '.fxo-item__folder>svg{width:4.4em!important;height:4.4em!important}' +
+        '.fxo-item--folder .fxo-item__footer{margin-top:.8em}' +
+        '.fxo-split{font-size:.8em;margin:0 1em;flex-shrink:0}' +
+        '.fxo-rate{font-weight:600}' +
+        '.fxo-item.focus::after{content:"";position:absolute;top:-.6em;left:-.6em;right:-.6em;bottom:-.6em;border-radius:.7em;border:solid .3em #fff;z-index:-1;pointer-events:none}' +
+        '.fxo-empty{line-height:1.4;padding:1em 0}' +
+        '.fxo-empty__title{font-size:1.8em;margin-bottom:.3em}' +
+        '.fxo-empty__text{font-size:1.2em;font-weight:300;margin-bottom:1.6em}' +
+        '.fxo-empty__buttons{display:flex}' +
+        '.fxo-empty__search{background:rgba(0,0,0,.3);font-size:1.2em;padding:.5em 1.2em;border-radius:.2em}' +
+        '.fxo-empty__search.focus{background:#fff;color:#000}' +
+        '.fxo-code{font-size:3em;text-align:center;letter-spacing:.15em;padding:.4em 0;font-weight:600}' +
+        '.fxo-code-text{text-align:center;line-height:1.5}' +
+        '@media screen and (max-width:480px){.fxo-item__img{width:7em;min-height:6em}.fxo-item__title{font-size:1.4em}.fxo-item__body{padding:.8em 1.2em}}';
+
+    function addStyles() {
+        if (document.getElementById('fxonline-style')) return;
+        var style = document.createElement('style');
+        style.id = 'fxonline-style';
+        style.type = 'text/css';
+        style.appendChild(document.createTextNode(CSS));
+        document.head.appendChild(style);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Запуск екрану і кнопка «Дивитись»                                 */
+    /* ------------------------------------------------------------------ */
+
+    var ICON = '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"/>' +
+        '<path d="M9 7.5v9l7.5-4.5z" fill="currentColor"/>' +
+        '</svg>';
+
+    function openOnline(movie) {
+        Lampa.Activity.push({
+            url: '',
+            title: TITLE,
+            component: COMPONENT,
+            search: movie.title || movie.name,
+            search_one: movie.title || movie.name,
+            search_two: movie.original_title || movie.original_name,
+            movie: movie,
+            page: 1
+        });
+    }
+
+    function addWatchButton(e) {
+        if (e.type !== 'complite') return;
+
+        var render = e.object && e.object.activity && e.object.activity.render ? e.object.activity.render() : e.body;
+        if (!render || render.find('.view--fxonline').length) return;
+
+        var btn = $('<div class="full-start__button selector view--fxonline" data-subtitle="Filmix · v' + VERSION + '">' +
+            ICON + '<span>' + TITLE + '</span></div>');
+
+        btn.on('hover:enter', function () {
+            openOnline(e.data.movie);
+        });
+
+        var torrent = render.find('.view--torrent');
+        if (torrent.length) torrent.after(btn);
+        else render.find('.buttons--container').append(btn);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Налаштування                                                      */
+    /* ------------------------------------------------------------------ */
+
+    var settingsStatusEl = null;
+    var authTimer = null;
+
+    function refreshStatus() {
+        if (settingsStatusEl) settingsStatusEl.find('.settings-param__descr').text(profileText());
+    }
+
+    // probe = true: лише перевірити (під час очікування коду), не чіпаючи збережений статус.
+    function checkAuth(token, silent, done, probe) {
+        var api = new FilmixApi();
+        api.profile(token, function (json) {
+            if (json && json.user_data && json.user_data.login) {
+                Lampa.Storage.set(KEY.profile, json.user_data);
+                refreshStatus();
+                if (!silent) noty('Filmix: ' + profileText());
+                done && done(true);
+            } else {
+                if (!probe) {
+                    Lampa.Storage.set(KEY.profile, {});
+                    refreshStatus();
+                }
+                if (!silent) noty('Filmix: токен не авторизовано');
+                done && done(false);
+            }
+        }, function (err) {
+            if (!silent) noty('Filmix: ' + (err || 'помилка мережі'));
+            done && done(false);
+        });
+    }
+
+    function startCodeAuth() {
+        var api = new FilmixApi();
+        var code = '';
+        var pending = '';
+        var enabled = Lampa.Controller.enabled().name;
+
+        var modal = $('<div>' +
+            '<div class="fxo-code-text">Відкрийте на сайті Filmix (у своєму акаунті) сторінку <b>/consoles</b> і введіть код:</div>' +
+            '<div class="fxo-code selector">…</div>' +
+            '<div class="fxo-code-text">Чекаємо підтвердження. Натисніть на код, щоб скопіювати.</div>' +
+            '</div>');
+
+        function stop() {
+            clearInterval(authTimer);
+            authTimer = null;
+        }
+
+        Lampa.Modal.open({
+            title: 'Авторизація Filmix',
+            html: modal,
+            size: 'medium',
+            onBack: function () {
+                stop();
+                Lampa.Modal.close();
+                Lampa.Controller.toggle(enabled);
+            },
+            onSelect: function () {
+                if (code) {
+                    Lampa.Utils.copyTextToClipboard(code, function () {
+                        noty('Код скопійовано');
+                    }, function () {});
+                }
+            }
+        });
+
+        api.tokenRequest(function (json) {
+            if (json && json.code && json.user_code) {
+                pending = json.code;
+                code = json.user_code;
+                modal.find('.fxo-code').text(code);
+
+                stop();
+                authTimer = setInterval(function () {
+                    if (!modal.closest('body').length) return stop(); // вікно закрили іншим способом
+                    checkAuth(pending, true, function (ok) {
+                        if (!ok || !authTimer) return;
+                        stop();
+                        Lampa.Storage.set(KEY.token, pending);
+                        Lampa.Modal.close();
+                        Lampa.Controller.toggle(enabled);
+                        refreshStatus();
+                        updateTokenLabel();
+                        noty('Filmix підключено: ' + profileText());
+                    }, true);
+                }, 5000);
+            } else {
+                modal.find('.fxo-code').text('Помилка');
+                noty('Filmix не видав код авторизації');
+            }
+        }, function (err) {
+            modal.find('.fxo-code').text('Помилка');
+            noty('Filmix: ' + (err || 'помилка мережі'));
+        });
+    }
+
+    function enterToken() {
+        var enabled = Lampa.Controller.enabled().name;
+
+        Lampa.Input.edit({
+            title: 'Токен Filmix',
+            value: '',
+            free: true,
+            nosave: true,
+            nomic: true
+        }, function (value) {
+            value = String(value || '').trim();
+            Lampa.Controller.toggle(enabled);
+            if (!value) return;
+
+            Lampa.Storage.set(KEY.token, value);
+            Lampa.Storage.set(KEY.profile, {});
+            refreshStatus();
+            updateTokenLabel();
+            checkAuth(value, false);
+        });
+    }
+
+    var tokenLabelEl = null;
+
+    function updateTokenLabel() {
+        if (tokenLabelEl) tokenLabelEl.find('.settings-param__name').text('Ввести токен (' + (getToken() ? 'задано' : 'не задано') + ')');
+    }
+
+    function addSettings() {
+        Lampa.SettingsApi.addComponent({
+            component: COMPONENT,
+            name: 'FX Онлайн (Filmix)',
+            icon: '<svg height="57" viewBox="0 0 58 57" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+                '<path d="M20 20.3735V45H26.8281V34.1262H36.724V26.9806H26.8281V24.3916C26.8281 21.5955 28.9062 19.835 31.1823 19.835H39V13H26.8281C23.6615 13 20 15.4854 20 20.3735Z" fill="white"/>' +
+                '<rect x="2" y="2" width="54" height="53" rx="5" stroke="white" stroke-width="4"/></svg>'
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: { name: 'fxo_status', type: 'static' },
+            field: { name: 'Статус', description: profileText() },
+            onRender: function (item) {
+                settingsStatusEl = item;
+                refreshStatus();
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: { name: 'fxo_auth_code', type: 'button' },
+            field: { name: 'Запустити авторизацію (код)', description: 'Отримати код і підтвердити його на сайті Filmix → /consoles' },
+            onChange: startCodeAuth
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: { name: 'fxo_token_enter', type: 'button' },
+            field: { name: 'Ввести токен', description: 'Вставити вже наявний токен (user_dev_token)' },
+            onRender: function (item) {
+                tokenLabelEl = item;
+                updateTokenLabel();
+            },
+            onChange: enterToken
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: { name: 'fxo_auth_check', type: 'button' },
+            field: { name: 'Перевірити авторизацію' },
+            onChange: function () {
+                if (!getToken()) return noty('Токен не задано');
+                checkAuth(getToken(), false);
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: { name: 'fxo_auth_reset', type: 'button' },
+            field: { name: 'Скинути токен', description: 'Видалити токен і статус з цього пристрою' },
+            onChange: function () {
+                Lampa.Storage.set(KEY.token, '');
+                Lampa.Storage.set(KEY.profile, {});
+                refreshStatus();
+                updateTokenLabel();
+                noty('Токен видалено');
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: {
+                name: KEY.max_quality,
+                type: 'select',
+                values: {
+                    auto: 'Авто (за підпискою)',
+                    '2160': '2160p (4K)',
+                    '1440': '1440p',
+                    '1080': '1080p',
+                    '720': '720p',
+                    '480': '480p'
+                },
+                default: 'auto'
+            },
+            field: {
+                name: 'Максимальна якість',
+                description: 'Авто: PRO+ → 4K, PRO → 1080p, без підписки → 720p. Якщо ваша PRO дає 4K — оберіть 2160p.'
+            }
+        });
+
+        Lampa.SettingsApi.addParam({
+            component: COMPONENT,
+            param: { name: KEY.api, type: 'input', values: '', default: '', placeholder: DEFAULT_API },
+            field: {
+                name: 'Адреса API / ваш проксі',
+                description: 'Порожньо = напряму до Filmix (працює в Android-застосунку). Для браузера та Smart TV вкажіть адресу свого проксі, напр. https://xxx.workers.dev/СЕКРЕТ/'
+            }
+        });
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Старт плагіна                                                     */
+    /* ------------------------------------------------------------------ */
+
+    function start() {
+        addTemplates();
+        addStyles();
+
+        Lampa.Component.add(COMPONENT, Component);
+
+        // Пункт у контекстному меню картки (утримання OK) → «Плагіни»
+        Lampa.Manifest.plugins = {
+            type: 'video',
+            version: VERSION,
+            name: TITLE,
+            description: 'Фільми і серіали з Filmix',
+            component: COMPONENT,
+            onContextMenu: function () {
+                return { name: TITLE, description: 'Filmix' };
+            },
+            onContextLauch: function (movie) {
+                openOnline(movie);
+            }
+        };
+
+        Lampa.Listener.follow('full', addWatchButton);
+
+        addSettings();
+
+        // Тихо оновлюємо статус підписки при старті (визначає «Авто»-якість).
+        if (getToken()) checkAuth(getToken(), true);
+    }
+
+    // Для діагностики з консолі: fxonline.debug(<id на Filmix>) — показує структуру відповіді (без токена).
+    window.fxonline = {
+        version: VERSION,
+        parser: Parser,
+        debug: function (id) {
+            new FilmixApi().post(id, function (json) {
+                var copy = JSON.parse(JSON.stringify(json));
+                console.log('FX Онлайн', 'поля поста:', Object.keys(copy));
+                console.log('FX Онлайн', 'player_links:', copy.player_links);
+            }, function (err) {
+                console.log('FX Онлайн', 'помилка:', err);
+            });
+        }
+    };
+
+    if (window.appready) start();
+    else {
+        Lampa.Listener.follow('app', function (e) {
+            if (e.type === 'ready') start();
+        });
+    }
+})();

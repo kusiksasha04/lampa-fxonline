@@ -1,0 +1,2560 @@
+{
+ "id": 7179,
+ "section": 7,
+ "alt_name": "mentalist-pops-2017",
+ "title": "Менталист",
+ "original_title": "The Mentalist",
+ "year": 2008,
+ "year_end": 2015,
+ "duration": 43,
+ "date": "25 фев 2015",
+ "date_atom": "2015-02-25T01:26:56+02:00",
+ "favorited": false,
+ "watch_later": false,
+ "last_episode": {
+  "season": "7",
+  "episode": "1-13",
+  "translation": "MVO [Ukr, ТакТребаПродакшн]"
+ },
+ "actors": [
+  "Саймон Бейкер",
+  "Робин Танни",
+  "Тим Кан",
+  "Овайн Йомэн",
+  "Аманда Ригетти",
+  "Рокмонд Данбар",
+  "Джо Адлер",
+  "Джон Трой Донован",
+  "Онжаню Эллис",
+  "Майкл Гэстон"
+ ],
+ "found_actors": [
+  {
+   "id": 9708,
+   "name": "Аманда Ригетти",
+   "original_name": "Amanda Righetti"
+  },
+  {
+   "id": 85926,
+   "name": "Джо Адлер",
+   "original_name": "Joe Adler"
+  },
+  {
+   "id": 99725,
+   "name": "Джон Трой Донован",
+   "original_name": "John Troy Donovan"
+  },
+  {
+   "id": 3724,
+   "name": "Майкл Гэстон",
+   "original_name": "Michael Gaston"
+  },
+  {
+   "id": 16973,
+   "name": "Овайн Йомэн",
+   "original_name": "Owain Yeoman"
+  },
+  {
+   "id": 7510,
+   "name": "Онжаню Эллис",
+   "original_name": "Aunjanue Ellis"
+  },
+  {
+   "id": 3114,
+   "name": "Робин Танни",
+   "original_name": "Robin Tunney"
+  },
+  {
+   "id": 7373,
+   "name": "Рокмонд Данбар",
+   "original_name": "Rockmond Dunbar"
+  },
+  {
+   "id": 3459,
+   "name": "Саймон Бейкер",
+   "original_name": "Simon Baker"
+  }
+ ],
+ "directors": [],
+ "poster": "http://thumbs.filmixapp.cyou/posters/1221/thumbs/w220/mentalist-pops-2017_7179_0.jpg",
+ "short_story": "Главный персонаж сериала «Менталист» - отличный психолог Патрик Джейн. Он умело использует приемы гипноза, обладает хорошей наблюдательностью и знает все о психологии человека. Используя эти навыки, раньше Патрик выдавал себя за экстрасенса, чтобы заработать на этом деньги. И у него неплохо получалось. На одном из телешоу он составил невероятно точный портрет маньяка-убийцы, тем самым глубоко оскорбил преступника. Красный Джон убивает жену и ребенка Патрика. И теперь Патрик Джейн у себя в голове вынашивает планы мести. Он устраивается консультантом в бюро расследований, чтобы выйти на убийцу своих близких. Попутно герой раскрывает запутанные истории преступлений при помощи своих знаний о психологии.",
+ "player_links": {
+  "movie": [],
+  "playlist": {
+   "1": {
+    "Дубляж [720, Rus, TB3]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "23": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s01e23_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    },
+    "MVO [720, Ukr, ТакТребаПродакшн]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "23": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s01e23_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    }
+   },
+   "2": {
+    "Дубляж [720, Rus, TB3]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "23": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s02e23_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    },
+    "MVO [720, Ukr, ТакТребаПродакшн]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "23": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s02e23_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    }
+   },
+   "3": {
+    "Дубляж [720, Rus, TB3]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "23": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s03e23_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    },
+    "MVO [720, Ukr, ТакТребаПродакшн]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "23": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s03e23_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    }
+   },
+   "4": {
+    "Дубляж [720, Rus, TB3]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "23": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e23_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "24": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s04e24_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    },
+    "MVO [720, Ukr, ТакТребаПродакшн]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "23": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e23_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "24": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s04e24_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    }
+   },
+   "5": {
+    "Дубляж [720, Rus, TB3]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s05e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    },
+    "MVO [720, Ukr, ТакТребаПродакшн]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s05e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    }
+   },
+   "6": {
+    "Дубляж [720, Rus, TB3]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s06e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    },
+    "MVO [720, Ukr, ТакТребаПродакшн]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e13_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "14": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e14_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "15": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e15_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "16": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e16_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "17": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e17_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "18": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e18_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "19": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e19_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "20": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e20_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "21": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e21_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "22": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s06e22_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    }
+   },
+   "7": {
+    "Дубляж [720, Rus, TB3]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e01_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e02_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e03_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e04_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e05_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e06_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e07_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e08_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e09_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e10_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e11_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.rus-nf19/s07e12_%s.mp4",
+      "qualities": [
+       480,
+       720
+      ],
+      "wd": null
+     }
+    },
+    "MVO [720, Ukr, ТакТребаПродакшн]": {
+     "1": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e01_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "2": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e02_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "3": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e03_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "4": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e04_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "5": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e05_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "6": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e06_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "7": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e07_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "8": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e08_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "9": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e09_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "10": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e10_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "11": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e11_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "12": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e12_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     },
+     "13": {
+      "link": "https://cdn.example/s/SIGNATURE/the.mentalist.2008.mvo.ukr.ttp/s07e13_%s.mp4",
+      "qualities": [
+       1080,
+       480,
+       720
+      ],
+      "wd": null
+     }
+    }
+   }
+  },
+  "trailer": []
+ },
+ "kp_rating": 8.12,
+ "kp_votes": 281238,
+ "imdb_rating": 8.2,
+ "imdb_votes": 264602,
+ "serial_stats": {
+  "status": 2,
+  "comment": "Сериал закрыт, продолжения больше не будет",
+  "status_text": "Закрыт"
+ },
+ "rip": "WEB-DLRip 720",
+ "quality": "720",
+ "categories": [
+  "Сериалы",
+  "Драмы",
+  "Триллеры",
+  "Криминал",
+  "Детектив"
+ ],
+ "post_url": "https://filmix.fm/seria/seria/7179-mentalist-pops-2017.html",
+ "countries": [
+  "США"
+ ],
+ "relates": [],
+ "rating": 5126,
+ "rate_p": 6065,
+ "rate_n": 939
+}
