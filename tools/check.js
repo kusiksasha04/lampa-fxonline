@@ -159,4 +159,32 @@ test('субтитри: формати', function () {
     assert.strictEqual(Parser.subtitles({ subs: [{ label: 'EN', url: 'http://a/en.srt' }] })[0].url, 'http://a/en.srt');
 });
 
+test('серіал: «сезон» з ключем -1 без sXXeYY → без номера сезону', function () {
+    var post = { player_links: { movie: [], playlist: { '-1': { 'LostFilm': {
+        '1': { link: 'https://cdn.example/s/X/part1_%s.mp4', qualities: [720, 480] },
+        '2': { link: 'https://cdn.example/s/X/part2_%s.mp4', qualities: [720, 480] }
+    } } } } };
+    var data = Parser.serial(post);
+    assert.strictEqual(data.seasons.length, 1);
+    assert.strictEqual(data.seasons[0].number, 0);
+    assert.strictEqual(data.seasons[0].label, '');
+    assert.strictEqual(data.seasons[0].key, '-1');
+    assert.strictEqual(data.seasons[0].voices[0].episodes.length, 2);
+});
+
+test('серіал: ключ -1, але в посиланнях s02eNN → «Сезон 2»', function () {
+    var post = { player_links: { movie: [], playlist: { '-1': { 'LostFilm': {
+        '1': { link: 'https://cdn.example/s/X/s02e01_%s.mp4', qualities: [720] }
+    } } } } };
+    var s = Parser.serial(post).seasons[0];
+    assert.strictEqual(s.number, 2);
+    assert.strictEqual(s.label, 'Сезон 2');
+});
+
+test('серіал: мітки сезонів «Сезон N»', function () {
+    var labels = Parser.serial(serial).seasons.map(function (s) { return s.label; });
+    assert.strictEqual(labels[0], 'Сезон 1');
+    assert.strictEqual(labels[6], 'Сезон 7');
+});
+
 console.log('\n' + passed + ' перевірок пройдено' + (process.exitCode ? ', є помилки' : ''));

@@ -344,7 +344,28 @@
                     if (episodes.length) voices.push({ voice: String(voiceName), episodes: episodes });
                 });
 
-                if (voices.length) seasons.push({ number: seasonNum, voices: voices });
+                if (voices.length) seasons.push({ key: String(seasonKey), number: seasonNum, voices: voices });
+            });
+
+            // Filmix інколи віддає «сезон» з ключем -1 чи 0 (напр. фільм, викладений як плейлист).
+            // Тоді беремо номер сезону з імен файлів (s02e01), а якщо його немає — нумеруємо частини.
+            seasons.forEach(function (season, index) {
+                if (season.number <= 0) {
+                    var fromLinks = 0;
+                    var same = true;
+                    season.voices.forEach(function (v) {
+                        v.episodes.forEach(function (ep) {
+                            if (ep.season > 0) {
+                                if (!fromLinks) fromLinks = ep.season;
+                                else if (fromLinks !== ep.season) same = false;
+                            } else same = false;
+                        });
+                    });
+                    season.number = same && fromLinks ? fromLinks : 0;
+                }
+
+                if (season.number > 0) season.label = 'Сезон ' + season.number;
+                else season.label = seasons.length > 1 ? 'Частина ' + (index + 1) : '';
             });
 
             return { seasons: seasons };
@@ -456,6 +477,7 @@
             var saved = choiceStore()[cardKey(movie)] || {};
             return {
                 season: saved.season || 0,
+                season_key: saved.season_key || '',
                 voice: saved.voice || '',
                 last_episode: saved.last_episode || {},
                 movie_voice: saved.movie_voice || ''
@@ -489,12 +511,13 @@
                         Lampa.Select.close();
                         var c = getChoice();
                         c.season = 0;
+                        c.season_key = '';
                         c.voice = '';
                         saveChoice(c);
                         self.display();
                     } else if (a.stype && b) {
                         var choice = getChoice();
-                        if (a.stype === 'season') choice.season = b.value;
+                        if (a.stype === 'season') choice.season_key = b.value;
                         if (a.stype === 'voice') {
                             choice.voice = b.value;
                             Lampa.Storage.set(KEY.last_voice, b.value);
@@ -649,7 +672,22 @@
 
             filter.chosen('filter', chosen);
             filter.chosen('sort', ['Filmix']);
+
+            bindFilterClicks();
         };
+
+        // Lampa вішає обробник кліку мишею лише на елементи, що вже мали клас «selector»
+        // у момент появи в DOM (через MutationObserver). Кнопка «Фільтр» отримує цей клас
+        // пізніше — тому перевставляємо її, щоб Lampa побачила і прив'язала клік.
+        function bindFilterClicks() {
+            filter.render().find('.filter--filter, .filter--sort, .filter--search').each(function () {
+                if (this.bind_events || !this.classList.contains('selector') || !this.parentNode) return;
+                var parent = this.parentNode;
+                var next = this.nextSibling;
+                parent.removeChild(this);
+                parent.insertBefore(this, next);
+            });
+        }
 
         /* ---------- відображення ---------- */
 
@@ -716,8 +754,11 @@
 
             var choice = getChoice();
 
-            // Сезон
-            var season = find(seasons, function (s) { return s.number === choice.season; }) || seasons[0];
+            // Сезон (за ключем Filmix; для старих збережень — за номером)
+            var season = find(seasons, function (s) { return s.key === String(choice.season_key); }) ||
+                find(seasons, function (s) { return s.number > 0 && s.number === choice.season; }) ||
+                seasons[0];
+            var multiSeason = seasons.length > 1;
 
             // Озвучка: збережена для цього серіалу → остання вибрана взагалі → перша
             var preferred = choice.voice || Lampa.Storage.get(KEY.last_voice, '');
@@ -726,14 +767,16 @@
                 season.voices[0];
 
             choice.season = season.number;
+            choice.season_key = season.key;
             choice.voice = voice.voice;
             saveChoice(choice);
 
             this.buildFilter({
-                season: seasons.map(function (s) {
-                    return { title: 'Сезон ' + s.number, value: s.number, selected: s.number === season.number };
-                }),
-                season_current: 'Сезон ' + season.number,
+                // Один сезон — пункт «Сезон» у фільтрі не потрібен.
+                season: multiSeason ? seasons.map(function (s) {
+                    return { title: s.label, value: s.key, selected: s.key === season.key };
+                }) : [],
+                season_current: multiSeason ? season.label : '',
                 voice: season.voices.map(function (v) {
                     return { title: v.voice, value: v.voice, selected: v.voice === voice.voice };
                 }),
@@ -772,11 +815,11 @@
                         info: info,
                         image: meta && meta.still_path ? Lampa.TMDB.image('t/p/w300' + meta.still_path) : '',
                         episode_number: ep.episode,
-                        focus: choice.last_episode[season.number] === ep.episode,
+                        focus: choice.last_episode[season.key] === ep.episode,
                         playlist: playlist,
                         onMark: function () {
                             var c = getChoice();
-                            c.last_episode[season.number] = ep.episode;
+                            c.last_episode[season.key] = ep.episode;
                             saveChoice(c);
                         }
                     };
@@ -793,6 +836,7 @@
 
         // Назви/кадри серій з TMDB (якщо картка з TMDB).
         this.getEpisodes = function (season, call) {
+            if (!(season > 0)) return call([]);
             if (tmdbEpisodes[season]) return call(tmdbEpisodes[season]);
 
             var src = movie.source || 'tmdb';
