@@ -893,7 +893,7 @@
             if (row.image) {
                 var img = html.find('img')[0];
                 img.onload = function () {
-                    imgBox.addClass('fxo-item__img--loaded');
+                    imgBox.css('background-image', 'url("' + String(row.image).replace(/"/g, '%22') + '")');
                     loader.remove();
                     if (label) imgBox.append('<div class="fxo-item__episode">' + label + '</div>');
                 };
@@ -1238,36 +1238,50 @@
             '</div>');
     }
 
+    // Flex із запасними варіантами для старих рушіїв Smart TV (Tizen/WebOS/Orsay):
+    // спершу старий синтаксис -webkit-box (2009), далі -webkit-flex, -ms і стандартний.
+    // Так само робить і CSS самої Lampa (autoprefixer).
+    var FLEX = 'display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;';
+    var ALIGN_CENTER = '-webkit-box-align:center;-webkit-align-items:center;-ms-flex-align:center;align-items:center;';
+    var PACK_BETWEEN = '-webkit-box-pack:justify;-webkit-justify-content:space-between;-ms-flex-pack:justify;justify-content:space-between;';
+    var PACK_CENTER = '-webkit-box-pack:center;-webkit-justify-content:center;-ms-flex-pack:center;justify-content:center;';
+    // width:0 + grow — елемент займає весь вільний простір і не розпирає рядок (працює і в -webkit-box).
+    var GROW = 'width:0;-webkit-box-flex:1;-webkit-flex-grow:1;-ms-flex-positive:1;flex-grow:1;';
+    var NOSHRINK = '-webkit-box-flex:0;-webkit-flex-shrink:0;-ms-flex-negative:0;flex-shrink:0;';
+    var RADIUS = function (v) { return '-webkit-border-radius:' + v + ';border-radius:' + v + ';'; };
+
     var CSS =
-        '.fxo-item{position:relative;border-radius:.3em;background-color:rgba(0,0,0,.3);display:flex;will-change:transform}' +
+        '.fxo-item{position:relative;' + RADIUS('.3em') + 'background-color:rgba(0,0,0,.3);' + FLEX + '}' +
         '.fxo-item+.fxo-item{margin-top:1.5em}' +
-        '.fxo-item__img{position:relative;width:13em;flex-shrink:0;min-height:8.2em;border-radius:.3em;background:rgba(255,255,255,.05)}' +
-        '.fxo-item__img>img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:.3em;opacity:0;transition:opacity .3s}' +
-        '.fxo-item__img--loaded>img{opacity:1}' +
-        '.fxo-item__loader{position:absolute;top:50%;left:50%;width:2em;height:2em;margin:-1em 0 0 -1em;background:url(./img/loader.svg) no-repeat center;background-size:contain}' +
-        '.fxo-item__episode{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:2em;text-shadow:0 0 .4em rgba(0,0,0,.6)}' +
-        '.fxo-item__viewed{position:absolute;top:1em;left:1em;background:rgba(0,0,0,.45);border-radius:100%;padding:.25em;font-size:.76em}' +
+        '.fxo-item__img{position:relative;width:13em;' + NOSHRINK + 'min-height:8.2em;' + RADIUS('.3em') +
+            'background-color:rgba(255,255,255,.05);background-repeat:no-repeat;background-position:center;' +
+            '-webkit-background-size:cover;background-size:cover;overflow:hidden}' +
+        // <img> лише вантажить кадр; показуємо його фоном блоку (object-fit старі ТВ не знають).
+        '.fxo-item__img>img{position:absolute;top:0;left:0;width:1px;height:1px;opacity:0;visibility:hidden}' +
+        '.fxo-item__loader{position:absolute;top:50%;left:50%;width:2em;height:2em;margin:-1em 0 0 -1em;background:url(./img/loader.svg) no-repeat center;-webkit-background-size:contain;background-size:contain}' +
+        '.fxo-item__episode{position:absolute;top:0;left:0;right:0;bottom:0;' + FLEX + ALIGN_CENTER + PACK_CENTER + 'font-size:2em;text-shadow:0 0 .4em rgba(0,0,0,.6)}' +
+        '.fxo-item__viewed{position:absolute;top:1em;left:1em;background:rgba(0,0,0,.45);' + RADIUS('100%') + 'padding:.25em;font-size:.76em}' +
         '.fxo-item__viewed>svg{width:1.5em!important;height:1.5em!important}' +
-        '.fxo-item__body{padding:1.2em;line-height:1.3;flex-grow:1;position:relative;min-width:0}' +
-        '.fxo-item__head,.fxo-item__footer{display:flex;justify-content:space-between;align-items:center}' +
-        '.fxo-item__title{font-size:1.7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-        '.fxo-item__time{padding-left:2em;white-space:nowrap}' +
+        '.fxo-item__body{padding:1.2em;line-height:1.3;position:relative;' + GROW + 'min-width:0}' +
+        '.fxo-item__head,.fxo-item__footer{' + FLEX + ALIGN_CENTER + PACK_BETWEEN + '}' +
+        '.fxo-item__title{font-size:1.7em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' + GROW + '}' +
+        '.fxo-item__time{padding-left:2em;white-space:nowrap;' + NOSHRINK + '}' +
         '.fxo-item__timeline{margin:.8em 0}' +
         '.fxo-item__timeline>.time-line{display:block!important}' +
-        '.fxo-item__info{display:flex;align-items:center;overflow:hidden;white-space:nowrap}' +
-        '.fxo-item__info>span{overflow:hidden;text-overflow:ellipsis}' +
-        '.fxo-item__quality{padding-left:1em;white-space:nowrap}' +
-        '.fxo-item__folder{padding:1em;flex-shrink:0}' +
+        '.fxo-item__info{' + FLEX + ALIGN_CENTER + 'overflow:hidden;white-space:nowrap;' + GROW + '}' +
+        '.fxo-item__info>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+        '.fxo-item__quality{padding-left:1em;white-space:nowrap;' + NOSHRINK + '}' +
+        '.fxo-item__folder{padding:1em;' + NOSHRINK + '}' +
         '.fxo-item__folder>svg{width:4.4em!important;height:4.4em!important}' +
         '.fxo-item--folder .fxo-item__footer{margin-top:.8em}' +
-        '.fxo-split{font-size:.8em;margin:0 1em;flex-shrink:0}' +
-        '.fxo-rate{font-weight:600}' +
-        '.fxo-item.focus::after{content:"";position:absolute;top:-.6em;left:-.6em;right:-.6em;bottom:-.6em;border-radius:.7em;border:solid .3em #fff;z-index:-1;pointer-events:none}' +
+        '.fxo-split{font-size:.8em;margin:0 1em;' + NOSHRINK + '}' +
+        '.fxo-rate{font-weight:600;' + NOSHRINK + '}' +
+        '.fxo-item.focus::after{content:"";position:absolute;top:-.6em;left:-.6em;right:-.6em;bottom:-.6em;' + RADIUS('.7em') + 'border:solid .3em #fff;z-index:-1;pointer-events:none}' +
         '.fxo-empty{line-height:1.4;padding:1em 0}' +
         '.fxo-empty__title{font-size:1.8em;margin-bottom:.3em}' +
         '.fxo-empty__text{font-size:1.2em;font-weight:300;margin-bottom:1.6em}' +
-        '.fxo-empty__buttons{display:flex}' +
-        '.fxo-empty__search{background:rgba(0,0,0,.3);font-size:1.2em;padding:.5em 1.2em;border-radius:.2em}' +
+        '.fxo-empty__buttons{' + FLEX + '}' +
+        '.fxo-empty__search{background:rgba(0,0,0,.3);font-size:1.2em;padding:.5em 1.2em;' + RADIUS('.2em') + '}' +
         '.fxo-empty__search.focus{background:#fff;color:#000}' +
         '.fxo-code{font-size:3em;text-align:center;letter-spacing:.15em;padding:.4em 0;font-weight:600}' +
         '.fxo-code-text{text-align:center;line-height:1.5}' +
