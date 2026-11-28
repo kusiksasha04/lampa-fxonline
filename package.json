@@ -1,6 +1,6 @@
 {
   "name": "lampa-fxonline",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Особистий плагін Lampa для перегляду з Filmix",
   "scripts": {

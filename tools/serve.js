@@ -11,14 +11,11 @@ var path = require('path');
 
 var root = path.join(__dirname, '..');
 var port = parseInt(process.env.PORT, 10) || 3999;
-var types = { '.js': 'application/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.md': 'text/plain; charset=utf-8' };
-var allowed = ['/fxonline.js', '/index.html'];
 
 http.createServer(function (req, res) {
     var url = decodeURIComponent((req.url || '/').split('?')[0]);
-    if (url === '/') url = '/index.html';
 
-    if (allowed.indexOf(url) === -1) {
+    if (url !== '/fxonline.js') {
         res.writeHead(404);
         return res.end('not found');
     }
@@ -29,7 +26,7 @@ http.createServer(function (req, res) {
             return res.end('not found');
         }
         res.writeHead(200, {
-            'Content-Type': types[path.extname(url)] || 'application/octet-stream',
+            'Content-Type': 'application/javascript; charset=utf-8',
             'Access-Control-Allow-Origin': '*',
             'Cache-Control': 'no-store'
         });
