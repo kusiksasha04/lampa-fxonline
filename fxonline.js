@@ -825,7 +825,7 @@
                     };
 
                     rows.push(row);
-                    playlist.push(self.playElement(row));
+                    playlist.push(self.playElement(row, true));
                 });
 
                 rows.forEach(function (row) { self.drawItem(row); });
@@ -850,14 +850,16 @@
             });
         };
 
-        this.playElement = function (row) {
+        // forPlaylist: елемент плейлиста — без картки (зовнішні плеєри на iOS/Android
+        // серіалізують плейлист у JSON, тож він має бути легким і без циклічних посилань).
+        this.playElement = function (row, forPlaylist) {
             var s = Parser.streams(row.item.entry, getMaxQuality());
             var el = {
                 title: serial ? (movie.name || movie.title) + ' — ' + row.item.title : (movie.title || movie.name) + ' (' + row.item.voice + ')',
                 url: s.url,
-                timeline: row.timeline,
-                card: movie
+                timeline: row.timeline
             };
+            if (!forPlaylist) el.card = movie;
             if (s.quality) el.quality = s.quality;
 
             var subs = Parser.subtitles(row.item.entry.raw);
@@ -963,18 +965,15 @@
 
             if (movie.id) Lampa.Favorite.add('history', movie, 100);
 
-            if (row.playlist && row.playlist.length > 1) {
-                // Плеєлист — для ручного перемикання серій у плеєрі.
-                var list = row.playlist.map(function (p) {
-                    return p.season === first.season && p.episode === first.episode ? first : p;
-                });
-                first.playlist = list;
-                Lampa.Player.play(first);
-                Lampa.Player.playlist(list);
-            } else {
-                Lampa.Player.play(first);
-                Lampa.Player.playlist([first]);
-            }
+            // Плейлист — для ручного перемикання серій у плеєрі. Його елементи — окремі
+            // об'єкти, а НЕ сам `first`: інакше first.playlist містить first, і зовнішній
+            // плеєр (iOS) падає на JSON.stringify з «cyclic structures».
+            var list = row.playlist && row.playlist.length > 1 ? row.playlist.slice() : [this.playElement(row, true)];
+
+            if (list.length > 1) first.playlist = list;
+
+            Lampa.Player.play(first);
+            Lampa.Player.playlist(list);
 
             row.mark();
         };
