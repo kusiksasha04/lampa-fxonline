@@ -17,11 +17,13 @@
     if (window.fxonline_plugin_loaded) return;
     window.fxonline_plugin_loaded = true;
 
-    var VERSION = '1.1.0';
+    var VERSION = '1.3.0';
     var COMPONENT = 'fxonline';
     var TITLE = 'FX Онлайн';
 
     var DEFAULT_API = 'http://filmixapp.cyou/api/v2/';
+    // Сайт Filmix: запасний пошук (новинки з'являються тут раніше, ніж у пошуку API).
+    var SITE = 'https://filmix.gg/';
 
     var KEY = {
         token: 'fxo_token',
@@ -86,6 +88,14 @@
             .replace(/[^a-zа-яіїєґ0-9]+/gi, ' ')
             .replace(/\s+/g, ' ')
             .trim();
+    }
+
+    // Ключ для порівняння назв: «Гаррі Поттер» (TMDB укр.) = «Гарри Поттер» (Filmix).
+    function titleKey(str) {
+        return normalize(str)
+            .replace(/[іїі]/g, 'и')
+            .replace(/є/g, 'е')
+            .replace(/ґ/g, 'г');
     }
 
     function toJSON(data) {
@@ -199,6 +209,20 @@
             get('search?story=' + encodeURIComponent(query), function (json) {
                 ok(Object.prototype.toString.call(json) === '[object Array]' ? json : []);
             }, fail);
+        };
+
+        // Запасний пошук через сайт. Токен сюди не передається.
+        // Помилка (блокування, CORS у браузері) — не критична: просто порожній список.
+        this.siteSearch = function (query, ok) {
+            var headers = { 'X-Requested-With': 'XMLHttpRequest' };
+            if (Lampa.Platform.is('android')) headers.Referer = SITE;
+
+            network.timeout(8000);
+            network.native(SITE + 'api/v2/suggestions?search_word=' + encodeURIComponent(query), function (data) {
+                ok(Parser.siteResults(toJSON(data)));
+            }, function () {
+                ok([]);
+            }, false, { headers: headers });
         };
 
         this.post = function (id, ok, fail) {
@@ -403,12 +427,48 @@
             return out;
         },
 
+        // Відповідь пошуку сайту → той самий вигляд, що й у пошуку API.
+        siteResults: function (json) {
+            var out = [];
+            function text(v) { return String(v || '').replace(/<[^>]*>/g, '').trim(); }
+
+            each(json && json.posts, function (k, p) {
+                var id = p && parseInt(p.id, 10);
+                if (!id) return;
+                var link = String(p.link || p.url || '');
+                var year = parseInt(p.year, 10) || parseInt(String(p.alt_name || '').split('-').pop(), 10) || 0;
+                out.push({
+                    id: id,
+                    title: text(p.title),
+                    original_title: text(p.original_title || p.original_name),
+                    year: year,
+                    last_episode: p.last_episode,
+                    serial_stats: p.serial_stats,
+                    // null — сайт не сказав, фільм це чи серіал
+                    kind: /\/seria/.test(link) ? 'serial' : /\/film/.test(link) ? 'movie' : null,
+                    site: true
+                });
+            });
+            return out;
+        },
+
+        // Чи є результат пошуку Filmix серіалом (undefined — невідомо).
+        resultIsSerial: function (r) {
+            if (r.site && !r.serial_stats && !r.last_episode) {
+                return r.kind ? r.kind === 'serial' : undefined;
+            }
+            return !!(r.serial_stats || (r.last_episode && r.last_episode.season));
+        },
+
         // Вибір найкращого збігу між карткою Lampa і результатами пошуку Filmix.
-        pickMatch: function (movie, results) {
+        // options.titles — додаткові назви картки (наприклад, російська з TMDB);
+        // options.final === false — пошук ще триває, «єдиного кандидата» не беремо.
+        pickMatch: function (movie, results, options) {
+            options = options || {};
             var year = cardYear(movie);
             var serial = !!movie.name;
-            var orig = normalize(movie.original_title || movie.original_name);
-            var title = normalize(movie.title || movie.name);
+            var orig = titleKey(movie.original_title || movie.original_name);
+            var titles = [movie.title || movie.name].concat(options.titles || []).map(titleKey).filter(Boolean);
 
             var candidates = results.filter(function (r) {
                 var y = parseInt(r.year, 10) || 0;
@@ -416,20 +476,33 @@
             });
 
             function typeOk(r) {
-                var rs = !!(r.serial_stats || (r.last_episode && r.last_episode.season));
-                return rs === serial;
+                return Parser.resultIsSerial(r) === serial;
+            }
+
+            // Тип невідомий — допускаємо, але лише разом із точною назвою і роком.
+            function typeMaybe(r) {
+                return typeOk(r) || Parser.resultIsSerial(r) === undefined;
             }
 
             function exactYear(r) {
                 return year && parseInt(r.year, 10) === year;
             }
 
+            function sameOrig(r) {
+                return orig && titleKey(r.original_title) === orig;
+            }
+
+            function sameTitle(r) {
+                return titles.indexOf(titleKey(r.title)) !== -1;
+            }
+
             var tests = [
-                function (r) { return orig && normalize(r.original_title) === orig && exactYear(r) && typeOk(r); },
-                function (r) { return orig && normalize(r.original_title) === orig && exactYear(r); },
-                function (r) { return title && normalize(r.title) === title && exactYear(r) && typeOk(r); },
-                function (r) { return orig && normalize(r.original_title) === orig; },
-                function (r) { return title && normalize(r.title) === title && typeOk(r); }
+                function (r) { return sameOrig(r) && exactYear(r) && typeOk(r); },
+                function (r) { return sameOrig(r) && exactYear(r); },
+                function (r) { return sameTitle(r) && exactYear(r) && typeOk(r); },
+                function (r) { return sameTitle(r) && exactYear(r) && typeMaybe(r); },
+                function (r) { return sameOrig(r); },
+                function (r) { return sameTitle(r) && typeOk(r); }
             ];
 
             for (var i = 0; i < tests.length; i++) {
@@ -438,8 +511,32 @@
                 if (found.length > 1 && i < 2) return found[0];
             }
 
-            if (candidates.length === 1) return candidates[0];
+            if (options.final !== false && candidates.length === 1 && typeOk(candidates[0])) return candidates[0];
             return null;
+        },
+
+        // Порядок списку «схожих»: спершу той самий тип і рік, що й у картки.
+        rank: function (movie, results) {
+            var year = cardYear(movie);
+            var serial = !!movie.name;
+
+            function score(r) {
+                var y = parseInt(r.year, 10) || 0;
+                var near = year && y && Math.abs(y - year) <= 1;
+                return (near ? 2 : 0) + (Parser.resultIsSerial(r) === serial ? 1 : 0);
+            }
+
+            return results.map(function (r, i) { return { r: r, i: i, s: score(r) }; })
+                .sort(function (a, b) { return b.s - a.s || a.i - b.i; })
+                .map(function (x) { return x.r; });
+        },
+
+        // Номер тайтлу з рядка пошуку: «188826», «#188826» або посилання на сторінку Filmix.
+        // Без «#» — від 5 цифр, щоб не сплутати з назвами на кшталт «1917».
+        postId: function (text) {
+            var m = String(text || '').match(/^\s*(?:#\s*(\d+)|(\d{5,}))\s*$/) ||
+                String(text || '').match(/\/(\d+)-[^\/]*\.html/);
+            return m ? parseInt(m[1] || m[2], 10) : 0;
         }
     };
 
@@ -463,6 +560,7 @@
         var shown = false;
         var images = [];
         var tmdbEpisodes = {};
+        var destroyed = false;
 
         /* ---------- вибір (збережений per-картка) ---------- */
 
@@ -552,14 +650,29 @@
             var matches = Lampa.Storage.cache(KEY.match, 3000, {});
             var key = cardKey(movie);
 
+            function merge(list, results) {
+                results.forEach(function (r) {
+                    if (!find(list, function (c) { return String(c.id) === String(r.id); })) list.push(r);
+                });
+            }
+
             // Ручне уточнення пошуку — завжди шукаємо заново і даємо вибрати.
             if (object.clarification) {
-                api.search(object.search, function (results) {
-                    if (!results.length) return self.empty('За запитом «' + object.search + '» нічого не знайдено');
-                    var picked = results.length === 1 ? results[0] : null;
-                    if (picked) self.openPost(picked.id, true);
-                    else self.similars(results);
-                }, self.fail);
+                var id = Parser.postId(object.search);
+                if (id) return this.openPost(id, true);
+
+                var show = function (results) {
+                    // Додаємо знахідки сайту: там бувають новинки, яких пошук API ще не бачить.
+                    api.siteSearch(object.search, function (extra) {
+                        if (destroyed) return;
+                        var all = results.slice();
+                        merge(all, extra);
+                        if (!all.length) return self.empty('За запитом «' + object.search + '» нічого не знайдено');
+                        if (all.length === 1) self.openPost(all[0].id, true);
+                        else self.similars(all);
+                    });
+                };
+                api.search(object.search, show, self.fail);
                 return;
             }
 
@@ -571,32 +684,83 @@
             });
 
             var collected = [];
+            var extraTitles = [];
+            var askedRussian = false;
+            var answered = false;
+            var error = null;
 
             function next(i) {
                 if (i >= queries.length) {
-                    if (collected.length) {
-                        var match = Parser.pickMatch(movie, collected);
-                        if (match) return self.openPost(match.id, true);
-                        return self.similars(collected);
+                    // Filmix російськомовний: якщо за назвами з картки збігу немає,
+                    // пробуємо ще й російську назву з TMDB.
+                    if (!askedRussian) {
+                        askedRussian = true;
+                        return self.getRussianTitle(function (ru) {
+                            if (ru) {
+                                extraTitles.push(ru);
+                                if (queries.indexOf(ru) === -1) queries.push(ru);
+                            }
+                            next(i);
+                        });
                     }
-                    return self.empty('На Filmix не знайдено «' + (movie.title || movie.name || '') + '»');
+
+                    return searchSite(queries.length - 1);
                 }
 
                 api.search(queries[i], function (results) {
-                    results.forEach(function (r) {
-                        if (!find(collected, function (c) { return c.id === r.id; })) collected.push(r);
-                    });
+                    answered = true;
+                    merge(collected, results);
 
-                    var match = Parser.pickMatch(movie, collected);
+                    var match = Parser.pickMatch(movie, collected, { titles: extraTitles, final: false });
                     if (match) self.openPost(match.id, true);
                     else next(i + 1);
                 }, function (err) {
-                    if (i + 1 < queries.length) next(i + 1);
-                    else self.fail(err);
+                    error = err;
+                    next(i + 1);
                 });
             }
 
+            // Пошук API нічого певного не дав — питаємо сайт (від російської назви до оригінальної).
+            function searchSite(i) {
+                if (i < 0) return finishSearch();
+
+                api.siteSearch(queries[i], function (results) {
+                    if (destroyed) return;
+                    if (results.length) answered = true;
+                    merge(collected, results);
+
+                    var match = Parser.pickMatch(movie, collected, { titles: extraTitles, final: false });
+                    if (match) self.openPost(match.id, true);
+                    else searchSite(i - 1);
+                });
+            }
+
+            function finishSearch() {
+                if (collected.length) {
+                    var match = Parser.pickMatch(movie, collected, { titles: extraTitles });
+                    if (match) return self.openPost(match.id, true);
+                    return self.similars(collected);
+                }
+                if (!answered) return self.fail(error);
+                return self.empty('На Filmix не знайдено «' + (movie.title || movie.name || '') + '»');
+            }
+
             next(0);
+        };
+
+        this.getRussianTitle = function (call) {
+            var src = movie.source || 'tmdb';
+            if (!movie.id || (src !== 'tmdb' && src !== 'cub')) return call('');
+
+            function done(title) {
+                if (!destroyed) call(title);
+            }
+
+            Lampa.Api.sources.tmdb.get((movie.name ? 'tv/' : 'movie/') + movie.id, { langs: 'ru' }, function (data) {
+                done((data && (movie.name ? data.name : data.title)) || '');
+            }, function () {
+                done('');
+            });
         };
 
         this.openPost = function (id, remember) {
@@ -1033,7 +1197,7 @@
             this.reset();
             this.buildFilter(null);
 
-            results.forEach(function (r) {
+            Parser.rank(movie, results).forEach(function (r) {
                 var info = [];
                 if (r.year) info.push(String(r.year));
                 if (r.countries && r.countries.length) info.push(r.countries.join(', '));
@@ -1160,6 +1324,7 @@
         this.stop = function () {};
 
         this.destroy = function () {
+            destroyed = true;
             api.clear();
             this.reset();
             files.destroy();
