@@ -210,14 +210,75 @@ test('посилання: порожні player_links', function () {
     assert.strictEqual(Parser.hasLinks(serial), true);
 });
 
-test('webOS: https → http у всіх якостях, без webOS посилання не змінюються', function () {
-    var ep = Parser.episodeLink({ link: 'https://cdn.example/s/X/s01e01_%s.mp4', qualities: [720, 480] });
-    var tv = Parser.streams(ep, 2160, true);
-    assert.strictEqual(tv.url, 'http://cdn.example/s/X/s01e01_720.mp4');
-    assert.strictEqual(tv.quality['720p'], 'http://cdn.example/s/X/s01e01_720.mp4');
-    assert.strictEqual(tv.quality['480p'], 'http://cdn.example/s/X/s01e01_480.mp4');
-    assert.strictEqual(Parser.streams(ep, 2160).url, 'https://cdn.example/s/X/s01e01_720.mp4');
-    assert.strictEqual(Parser.streams(ep, 2160).quality['480p'], 'https://cdn.example/s/X/s01e01_480.mp4');
+/* Запасний http: імітуємо плеєр Lampa, який на помилці викликає work.error(work, retry) */
+var Http = sandbox.fxonline.httpFallback;
+function playerItem(n, host, playlist) {
+    var base = 'https://' + (host || 'new.example') + '/s/X/s01e0' + n;
+    var el = { url: base + '_720.mp4', quality: { '720p': base + '_720.mp4', '480p': base + '_480.mp4' } };
+    Http.attach(el, playlist);
+    return el;
+}
+// opens(url) — чи «відкриває» плеєр це посилання. Повертає всі спроби.
+function tryPlay(el, opens) {
+    var tried = [];
+    (function open(url) {
+        tried.push(url);
+        assert.ok(tried.length < 5, 'зациклення');
+        if (!opens(url)) el.error(el, open);
+    })(el.url);
+    return tried;
+}
+function onlyHttp(url) { return /^http:/.test(url); }
+
+test('https відкрився → http не чіпаємо', function () {
+    Http.hosts = {};
+    var el = playerItem(1);
+    assert.strictEqual(tryPlay(el, function () { return true; }).join(), 'https://new.example/s/X/s01e01_720.mp4');
+    assert.ok(/^https:/.test(el.quality['480p']));
+});
+
+test('https не відкрився → те саме посилання через http', function () {
+    Http.hosts = {};
+    assert.strictEqual(tryPlay(playerItem(1), onlyHttp).join(),
+        'https://new.example/s/X/s01e01_720.mp4,http://new.example/s/X/s01e01_720.mp4');
+});
+
+test('http: наступна серія й інші якості з того ж сервера — без зайвої спроби', function () {
+    Http.hosts = {};
+    var list = [];
+    list.push(playerItem(1, '', list), playerItem(2, '', list), playerItem(3, 'old.example', list));
+    var first = playerItem(1, '', list);
+    tryPlay(first, onlyHttp);
+    assert.strictEqual(first.quality['480p'], 'http://new.example/s/X/s01e01_480.mp4');
+    assert.strictEqual(tryPlay(list[1], onlyHttp).length, 1);
+    assert.strictEqual(tryPlay(playerItem(4), onlyHttp).length, 1);
+    assert.ok(/^https:/.test(list[2].url), 'інший сервер лишається на https');
+});
+
+test('http: зміна якості в плеєрі теж має запасний http', function () {
+    Http.hosts = {};
+    var el = playerItem(1);
+    el.url = 'https://new.example/s/X/s01e01_480.mp4';
+    assert.strictEqual(tryPlay(el, onlyHttp).pop(), 'http://new.example/s/X/s01e01_480.mp4');
+});
+
+test('не відкрився ні https, ні http → дві спроби, сервер не запам’ятовується', function () {
+    Http.hosts = {};
+    var list = [];
+    list.push(playerItem(1, '', list), playerItem(2, '', list));
+    assert.strictEqual(tryPlay(list[0], function () { return false; }).length, 2);
+    assert.strictEqual(Object.keys(Http.hosts).length, 0);
+    assert.ok(/^https:/.test(list[1].url));
+    assert.ok(/^https:/.test(playerItem(3).url));
+});
+
+test('елемент плеєра без циклів у JSON (зовнішні плеєри)', function () {
+    Http.hosts = {};
+    var list = [];
+    list.push(playerItem(1, '', list), playerItem(2, '', list));
+    var first = playerItem(1, '', list);
+    first.playlist = list;
+    assert.strictEqual(JSON.parse(JSON.stringify(first)).playlist.length, 2);
 });
 
 test('субтитри: формати', function () {

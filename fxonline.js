@@ -17,7 +17,7 @@
     if (window.fxonline_plugin_loaded) return;
     window.fxonline_plugin_loaded = true;
 
-    var VERSION = '1.3.2';
+    var VERSION = '1.4.0';
     var COMPONENT = 'fxonline';
     var TITLE = 'FX Онлайн';
 
@@ -267,6 +267,56 @@
     }
 
     /* ------------------------------------------------------------------ */
+    /*  Запасний http для відео                                           */
+    /* ------------------------------------------------------------------ */
+
+    // Частина серверів Filmix приймає лише нові версії TLS, і плеєри старих
+    // телевізорів (напр. webOS 1.x) не відкривають з них https. Тому спершу пробуємо
+    // https, а якщо відео не відкрилося — те саме посилання через http.
+    var HttpFallback = {
+        // Сервери, яким потрібен http. Діє до перезапуску Lampa.
+        hosts: {},
+
+        host: function (url) {
+            var m = String(url || '').match(/^https?:\/\/([^\/?#]+)/i);
+            return m ? m[1].toLowerCase() : '';
+        },
+
+        // Виставити протокол для посилань одного сервера в елементі плеєра.
+        setScheme: function (el, host, scheme) {
+            function fix(url) {
+                return HttpFallback.host(url) === host ? url.replace(/^https?:/i, scheme) : url;
+            }
+            el.url = fix(el.url);
+            if (el.quality) each(el.quality, function (q, url) { el.quality[q] = fix(url); });
+        },
+
+        // Підготувати елемент плеєра. playlist — сусідні серії: якщо серверу потрібен
+        // http, їхні посилання теж змінюємо, щоб наступна серія йшла без зайвої спроби.
+        attach: function (el, playlist) {
+            var known = HttpFallback.host(el.url);
+            if (HttpFallback.hosts[known]) HttpFallback.setScheme(el, known, 'http:');
+
+            // Lampa викликає error, коли відео не відкрилося; retry(url) — спробувати інше посилання.
+            el.error = function (work, retry) {
+                var host = HttpFallback.host(work.url);
+                var secure = /^https:/i.test(work.url);
+                if (!host || (!secure && !HttpFallback.hosts[host])) return;
+
+                // Не відкрився і http — справа не в TLS, тому сервер забуваємо.
+                if (secure) HttpFallback.hosts[host] = true;
+                else delete HttpFallback.hosts[host];
+
+                [work].concat(playlist || []).forEach(function (item) {
+                    HttpFallback.setScheme(item, host, secure ? 'http:' : 'https:');
+                });
+
+                if (secure) retry(work.url);
+            };
+        }
+    };
+
+    /* ------------------------------------------------------------------ */
     /*  Розбір відповіді Filmix (чисті функції, без UI)                    */
     /* ------------------------------------------------------------------ */
 
@@ -408,25 +458,18 @@
         },
 
         // Набір посилань для плеєра з урахуванням ліміту якості.
-        // plainHttp — http замість https (для webOS): частина серверів Filmix приймає
-        // лише TLS 1.2+ із новими шифрами, а плеєри старих webOS можуть їх не знати.
-        streams: function (entry, maxQuality, plainHttp) {
-            function link(q) {
-                var url = entry.url(q);
-                return plainHttp ? url.replace(/^https:/i, 'http:') : url;
-            }
-
+        streams: function (entry, maxQuality) {
             var allowed = entry.qualities.filter(function (q) { return q <= maxQuality; });
             if (!allowed.length && entry.qualities.length) {
                 allowed = [entry.qualities[entry.qualities.length - 1]];
             }
 
             var quality = {};
-            allowed.forEach(function (q) { quality[q + 'p'] = link(q); });
+            allowed.forEach(function (q) { quality[q + 'p'] = entry.url(q); });
 
             return {
                 best: allowed[0] || 0,
-                url: link(allowed.length ? allowed[0] : ''),
+                url: allowed.length ? entry.url(allowed[0]) : entry.url(''),
                 quality: allowed.length > 1 ? quality : false
             };
         },
@@ -1033,7 +1076,7 @@
         // forPlaylist: елемент плейлиста — без картки (зовнішні плеєри на iOS/Android
         // серіалізують плейлист у JSON, тож він має бути легким і без циклічних посилань).
         this.playElement = function (row, forPlaylist) {
-            var s = Parser.streams(row.item.entry, getMaxQuality(), Lampa.Platform.is('webos'));
+            var s = Parser.streams(row.item.entry, getMaxQuality());
             var el = {
                 title: serial ? (movie.name || movie.title) + ' — ' + row.item.title : (movie.title || movie.name) + ' (' + row.item.voice + ')',
                 url: s.url,
@@ -1041,6 +1084,7 @@
             };
             if (!forPlaylist) el.card = movie;
             if (s.quality) el.quality = s.quality;
+            HttpFallback.attach(el, row.playlist);
 
             var subs = Parser.subtitles(row.item.entry.raw);
             if (subs.length) el.subtitles = subs;
@@ -1751,6 +1795,7 @@
     window.fxonline = {
         version: VERSION,
         parser: Parser,
+        httpFallback: HttpFallback,
         episodeTitle: episodeTitle
     };
 
