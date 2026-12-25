@@ -17,7 +17,7 @@
     if (window.fxonline_plugin_loaded) return;
     window.fxonline_plugin_loaded = true;
 
-    var VERSION = '1.2.0';
+    var VERSION = '1.1.0';
     var COMPONENT = 'fxonline';
     var TITLE = 'FX Онлайн';
 
@@ -86,14 +86,6 @@
             .replace(/[^a-zа-яіїєґ0-9]+/gi, ' ')
             .replace(/\s+/g, ' ')
             .trim();
-    }
-
-    // Ключ для порівняння назв: «Гаррі Поттер» (TMDB укр.) = «Гарри Поттер» (Filmix).
-    function titleKey(str) {
-        return normalize(str)
-            .replace(/[іїі]/g, 'и')
-            .replace(/є/g, 'е')
-            .replace(/ґ/g, 'г');
     }
 
     function toJSON(data) {
@@ -411,20 +403,12 @@
             return out;
         },
 
-        // Чи є результат пошуку Filmix серіалом.
-        resultIsSerial: function (r) {
-            return !!(r.serial_stats || (r.last_episode && r.last_episode.season));
-        },
-
         // Вибір найкращого збігу між карткою Lampa і результатами пошуку Filmix.
-        // options.titles — додаткові назви картки (наприклад, російська з TMDB);
-        // options.final === false — пошук ще триває, «єдиного кандидата» не беремо.
-        pickMatch: function (movie, results, options) {
-            options = options || {};
+        pickMatch: function (movie, results) {
             var year = cardYear(movie);
             var serial = !!movie.name;
-            var orig = titleKey(movie.original_title || movie.original_name);
-            var titles = [movie.title || movie.name].concat(options.titles || []).map(titleKey).filter(Boolean);
+            var orig = normalize(movie.original_title || movie.original_name);
+            var title = normalize(movie.title || movie.name);
 
             var candidates = results.filter(function (r) {
                 var y = parseInt(r.year, 10) || 0;
@@ -432,27 +416,20 @@
             });
 
             function typeOk(r) {
-                return Parser.resultIsSerial(r) === serial;
+                var rs = !!(r.serial_stats || (r.last_episode && r.last_episode.season));
+                return rs === serial;
             }
 
             function exactYear(r) {
                 return year && parseInt(r.year, 10) === year;
             }
 
-            function sameOrig(r) {
-                return orig && titleKey(r.original_title) === orig;
-            }
-
-            function sameTitle(r) {
-                return titles.indexOf(titleKey(r.title)) !== -1;
-            }
-
             var tests = [
-                function (r) { return sameOrig(r) && exactYear(r) && typeOk(r); },
-                function (r) { return sameOrig(r) && exactYear(r); },
-                function (r) { return sameTitle(r) && exactYear(r) && typeOk(r); },
-                function (r) { return sameOrig(r); },
-                function (r) { return sameTitle(r) && typeOk(r); }
+                function (r) { return orig && normalize(r.original_title) === orig && exactYear(r) && typeOk(r); },
+                function (r) { return orig && normalize(r.original_title) === orig && exactYear(r); },
+                function (r) { return title && normalize(r.title) === title && exactYear(r) && typeOk(r); },
+                function (r) { return orig && normalize(r.original_title) === orig; },
+                function (r) { return title && normalize(r.title) === title && typeOk(r); }
             ];
 
             for (var i = 0; i < tests.length; i++) {
@@ -461,31 +438,8 @@
                 if (found.length > 1 && i < 2) return found[0];
             }
 
-            if (options.final !== false && candidates.length === 1 && typeOk(candidates[0])) return candidates[0];
+            if (candidates.length === 1) return candidates[0];
             return null;
-        },
-
-        // Порядок списку «схожих»: спершу той самий тип і рік, що й у картки.
-        rank: function (movie, results) {
-            var year = cardYear(movie);
-            var serial = !!movie.name;
-
-            function score(r) {
-                var y = parseInt(r.year, 10) || 0;
-                var near = year && y && Math.abs(y - year) <= 1;
-                return (near ? 2 : 0) + (Parser.resultIsSerial(r) === serial ? 1 : 0);
-            }
-
-            return results.map(function (r, i) { return { r: r, i: i, s: score(r) }; })
-                .sort(function (a, b) { return b.s - a.s || a.i - b.i; })
-                .map(function (x) { return x.r; });
-        },
-
-        // Номер тайтлу з рядка пошуку: «#188826» або посилання на сторінку Filmix.
-        postId: function (text) {
-            var m = String(text || '').match(/^\s*#\s*(\d+)\s*$/) ||
-                String(text || '').match(/\/(\d+)-[^\/]*\.html/);
-            return m ? parseInt(m[1], 10) : 0;
         }
     };
 
@@ -509,7 +463,6 @@
         var shown = false;
         var images = [];
         var tmdbEpisodes = {};
-        var destroyed = false;
 
         /* ---------- вибір (збережений per-картка) ---------- */
 
@@ -601,9 +554,6 @@
 
             // Ручне уточнення пошуку — завжди шукаємо заново і даємо вибрати.
             if (object.clarification) {
-                var id = Parser.postId(object.search);
-                if (id) return this.openPost(id, true);
-
                 api.search(object.search, function (results) {
                     if (!results.length) return self.empty('За запитом «' + object.search + '» нічого не знайдено');
                     var picked = results.length === 1 ? results[0] : null;
@@ -621,66 +571,32 @@
             });
 
             var collected = [];
-            var extraTitles = [];
-            var askedRussian = false;
-            var answered = false;
-            var error = null;
 
             function next(i) {
                 if (i >= queries.length) {
-                    // Filmix російськомовний: якщо за назвами з картки збігу немає,
-                    // пробуємо ще й російську назву з TMDB.
-                    if (!askedRussian) {
-                        askedRussian = true;
-                        return self.getRussianTitle(function (ru) {
-                            if (ru) {
-                                extraTitles.push(ru);
-                                if (queries.indexOf(ru) === -1) queries.push(ru);
-                            }
-                            next(i);
-                        });
-                    }
-
                     if (collected.length) {
-                        var match = Parser.pickMatch(movie, collected, { titles: extraTitles });
+                        var match = Parser.pickMatch(movie, collected);
                         if (match) return self.openPost(match.id, true);
                         return self.similars(collected);
                     }
-                    if (!answered) return self.fail(error);
                     return self.empty('На Filmix не знайдено «' + (movie.title || movie.name || '') + '»');
                 }
 
                 api.search(queries[i], function (results) {
-                    answered = true;
                     results.forEach(function (r) {
                         if (!find(collected, function (c) { return c.id === r.id; })) collected.push(r);
                     });
 
-                    var match = Parser.pickMatch(movie, collected, { titles: extraTitles, final: false });
+                    var match = Parser.pickMatch(movie, collected);
                     if (match) self.openPost(match.id, true);
                     else next(i + 1);
                 }, function (err) {
-                    error = err;
-                    next(i + 1);
+                    if (i + 1 < queries.length) next(i + 1);
+                    else self.fail(err);
                 });
             }
 
             next(0);
-        };
-
-        this.getRussianTitle = function (call) {
-            var src = movie.source || 'tmdb';
-            if (!movie.id || (src !== 'tmdb' && src !== 'cub')) return call('');
-
-            function done(title) {
-                if (!destroyed) call(title);
-            }
-
-            Lampa.Api.sources.tmdb.get((movie.name ? 'tv/' : 'movie/') + movie.id, { langs: 'ru' }, function (data) {
-                done((data && (movie.name ? data.name : data.title)) || '');
-            }, function () {
-                done('');
-            });
         };
 
         this.openPost = function (id, remember) {
@@ -1117,7 +1033,7 @@
             this.reset();
             this.buildFilter(null);
 
-            Parser.rank(movie, results).forEach(function (r) {
+            results.forEach(function (r) {
                 var info = [];
                 if (r.year) info.push(String(r.year));
                 if (r.countries && r.countries.length) info.push(r.countries.join(', '));
@@ -1244,7 +1160,6 @@
         this.stop = function () {};
 
         this.destroy = function () {
-            destroyed = true;
             api.clear();
             this.reset();
             files.destroy();
