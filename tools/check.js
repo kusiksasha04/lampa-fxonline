@@ -255,6 +255,17 @@ test('http: наступна серія й інші якості з того ж 
     assert.ok(/^https:/.test(list[2].url), 'інший сервер лишається на https');
 });
 
+test('http: повідомлення лише для відео, що перейшло на запасний http', function () {
+    Http.hosts = {};
+    var el = playerItem(1);
+    assert.strictEqual(Http.active(el), false);
+    tryPlay(el, onlyHttp);
+    assert.strictEqual(Http.active(el), true);
+    assert.strictEqual(Http.active(playerItem(1, 'old.example')), false);
+    assert.strictEqual(Http.active({ url: 'http://torrent.example/a.mp4' }), false);
+    assert.strictEqual(Http.active(undefined), false);
+});
+
 test('http: зміна якості в плеєрі теж має запасний http', function () {
     Http.hosts = {};
     var el = playerItem(1);

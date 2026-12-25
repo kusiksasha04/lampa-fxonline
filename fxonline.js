@@ -17,7 +17,7 @@
     if (window.fxonline_plugin_loaded) return;
     window.fxonline_plugin_loaded = true;
 
-    var VERSION = '1.4.0';
+    var VERSION = '1.4.1';
     var COMPONENT = 'fxonline';
     var TITLE = 'FX Онлайн';
 
@@ -313,6 +313,12 @@
 
                 if (secure) retry(work.url);
             };
+        },
+
+        // Чи йде це відео через запасний http.
+        active: function (work) {
+            var url = work && work.url;
+            return /^http:/i.test(url) && !!HttpFallback.hosts[HttpFallback.host(url)];
         }
     };
 
@@ -1784,6 +1790,11 @@
         };
 
         Lampa.Listener.follow('full', addWatchButton);
+
+        // Відео відкрилося: якщо через запасний http — кажемо про це.
+        Lampa.PlayerVideo.listener.follow('loadeddata', function () {
+            if (HttpFallback.active(Lampa.Player.playdata())) noty('Відео йде через http');
+        });
 
         addSettings();
 
