@@ -17,7 +17,7 @@
     if (window.fxonline_plugin_loaded) return;
     window.fxonline_plugin_loaded = true;
 
-    var VERSION = '1.3.1';
+    var VERSION = '1.3.2';
     var COMPONENT = 'fxonline';
     var TITLE = 'FX Онлайн';
 
@@ -408,18 +408,25 @@
         },
 
         // Набір посилань для плеєра з урахуванням ліміту якості.
-        streams: function (entry, maxQuality) {
+        // plainHttp — http замість https (для webOS): частина серверів Filmix приймає
+        // лише TLS 1.2+ із новими шифрами, а плеєри старих webOS можуть їх не знати.
+        streams: function (entry, maxQuality, plainHttp) {
+            function link(q) {
+                var url = entry.url(q);
+                return plainHttp ? url.replace(/^https:/i, 'http:') : url;
+            }
+
             var allowed = entry.qualities.filter(function (q) { return q <= maxQuality; });
             if (!allowed.length && entry.qualities.length) {
                 allowed = [entry.qualities[entry.qualities.length - 1]];
             }
 
             var quality = {};
-            allowed.forEach(function (q) { quality[q + 'p'] = entry.url(q); });
+            allowed.forEach(function (q) { quality[q + 'p'] = link(q); });
 
             return {
                 best: allowed[0] || 0,
-                url: allowed.length ? entry.url(allowed[0]) : entry.url(''),
+                url: link(allowed.length ? allowed[0] : ''),
                 quality: allowed.length > 1 ? quality : false
             };
         },
@@ -1026,7 +1033,7 @@
         // forPlaylist: елемент плейлиста — без картки (зовнішні плеєри на iOS/Android
         // серіалізують плейлист у JSON, тож він має бути легким і без циклічних посилань).
         this.playElement = function (row, forPlaylist) {
-            var s = Parser.streams(row.item.entry, getMaxQuality());
+            var s = Parser.streams(row.item.entry, getMaxQuality(), Lampa.Platform.is('webos'));
             var el = {
                 title: serial ? (movie.name || movie.title) + ' — ' + row.item.title : (movie.title || movie.name) + ' (' + row.item.voice + ')',
                 url: s.url,
