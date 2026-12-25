@@ -7,7 +7,7 @@
  *   - додає розділ «FX Онлайн (Filmix)» у налаштування: авторизація кодом, токен, статус, якість.
  *
  * Токен зберігається лише локально (localStorage цього пристрою) і надсилається
- * тільки на адресу API Filmix (або вашого проксі). Запасний пошук іде на сайт Filmix без токена.
+ * тільки на адресу API Filmix (або вашого проксі).
  *
  * Синтаксис навмисно ES5 (var, function), щоб плагін працював на старих Smart TV.
  */
@@ -17,13 +17,11 @@
     if (window.fxonline_plugin_loaded) return;
     window.fxonline_plugin_loaded = true;
 
-    var VERSION = '1.4.1';
+    var VERSION = '1.6.0';
     var COMPONENT = 'fxonline';
     var TITLE = 'FX Онлайн';
 
     var DEFAULT_API = 'http://filmixapp.cyou/api/v2/';
-    // Сайт Filmix: запасний пошук (новинки з'являються тут раніше, ніж у пошуку API).
-    var SITE = 'https://filmix.gg/';
 
     var KEY = {
         token: 'fxo_token',
@@ -106,7 +104,7 @@
     // Ключ для порівняння назв: «Гаррі Поттер» (TMDB укр.) = «Гарри Поттер» (Filmix).
     function titleKey(str) {
         return normalize(str)
-            .replace(/[іїі]/g, 'и')
+            .replace(/[ії]/g, 'и')
             .replace(/є/g, 'е')
             .replace(/ґ/g, 'г');
     }
@@ -225,7 +223,7 @@
                 if (json === null || json === undefined) fail && fail('Порожня відповідь від Filmix');
                 else ok(json);
             }, function (a, c) {
-                fail && fail(network.errorDecode ? network.errorDecode(a, c) : 'Помилка мережі');
+                fail && fail(network.errorDecode(a, c));
             });
         }
 
@@ -233,20 +231,6 @@
             get('search?story=' + encodeURIComponent(query), function (json) {
                 ok(Object.prototype.toString.call(json) === '[object Array]' ? json : []);
             }, fail);
-        };
-
-        // Запасний пошук через сайт. Токен сюди не передається.
-        // Помилка (блокування, CORS у браузері) не критична: ok([], true).
-        this.siteSearch = function (query, ok) {
-            var headers = { 'X-Requested-With': 'XMLHttpRequest' };
-            if (Lampa.Platform.is('android')) headers.Referer = SITE;
-
-            network.timeout(8000);
-            network.native(SITE + 'api/v2/suggestions?search_word=' + encodeURIComponent(query), function (data) {
-                ok(Parser.siteResults(toJSON(data)));
-            }, function () {
-                ok([], true);
-            }, false, { headers: headers });
         };
 
         this.post = function (id, ok, fail) {
@@ -278,7 +262,7 @@
         hosts: {},
 
         host: function (url) {
-            var m = String(url || '').match(/^https?:\/\/([^\/?#]+)/i);
+            var m = String(url || '').match(/^https?:\/\/([^/?#]+)/i);
             return m ? m[1].toLowerCase() : '';
         },
 
@@ -388,8 +372,7 @@
                 out.push({
                     voice: String(item.translation || 'Без назви'),
                     qualities: parsed.qualities,
-                    url: parsed.url,
-                    raw: item
+                    url: parsed.url
                 });
             });
 
@@ -428,8 +411,7 @@
                             season: sNum,
                             episode: epNum || episodes.length + 1,
                             qualities: parsed.qualities,
-                            url: parsed.url,
-                            raw: item
+                            url: parsed.url
                         });
                     });
 
@@ -480,54 +462,8 @@
             };
         },
 
-        // Субтитри: у відповідях Filmix, які ми бачили, окремих файлів субтитрів немає.
-        // Якщо колись з'являться — підхоплюємо типові формати.
-        subtitles: function (raw) {
-            var out = [];
-            var src = raw && (raw.subtitles || raw.subtitle || raw.subs);
-            if (!src) return out;
-
-            if (typeof src === 'string') {
-                out.push({ label: 'Субтитри', url: src });
-            } else {
-                each(src, function (k, v) {
-                    if (typeof v === 'string') out.push({ label: isNaN(parseInt(k, 10)) ? k : 'Субтитри ' + k, url: v });
-                    else if (v && (v.url || v.link || v.file)) out.push({ label: v.label || v.lang || v.name || k, url: v.url || v.link || v.file });
-                });
-            }
-            return out;
-        },
-
-        // Відповідь пошуку сайту → той самий вигляд, що й у пошуку API.
-        siteResults: function (json) {
-            var out = [];
-            function text(v) { return String(v || '').replace(/<[^>]*>/g, '').trim(); }
-
-            each(json && json.posts, function (k, p) {
-                var id = p && parseInt(p.id, 10);
-                if (!id) return;
-                var link = String(p.link || p.url || '');
-                var year = parseInt(p.year, 10) || parseInt(String(p.alt_name || '').split('-').pop(), 10) || 0;
-                out.push({
-                    id: id,
-                    title: text(p.title),
-                    original_title: text(p.original_title || p.original_name),
-                    year: year,
-                    last_episode: p.last_episode,
-                    serial_stats: p.serial_stats,
-                    // null — сайт не сказав, фільм це чи серіал
-                    kind: /\/seria/.test(link) ? 'serial' : /\/film/.test(link) ? 'movie' : null,
-                    site: true
-                });
-            });
-            return out;
-        },
-
-        // Чи є результат пошуку Filmix серіалом (undefined — невідомо).
+        // Чи є результат пошуку Filmix серіалом.
         resultIsSerial: function (r) {
-            if (r.site && !r.serial_stats && !r.last_episode) {
-                return r.kind ? r.kind === 'serial' : undefined;
-            }
             return !!(r.serial_stats || (r.last_episode && r.last_episode.season));
         },
 
@@ -550,11 +486,6 @@
                 return Parser.resultIsSerial(r) === serial;
             }
 
-            // Тип невідомий — допускаємо, але лише разом із точною назвою і роком.
-            function typeMaybe(r) {
-                return typeOk(r) || Parser.resultIsSerial(r) === undefined;
-            }
-
             function exactYear(r) {
                 return year && parseInt(r.year, 10) === year;
             }
@@ -571,7 +502,6 @@
                 function (r) { return sameOrig(r) && exactYear(r) && typeOk(r); },
                 function (r) { return sameOrig(r) && exactYear(r); },
                 function (r) { return sameTitle(r) && exactYear(r) && typeOk(r); },
-                function (r) { return sameTitle(r) && exactYear(r) && typeMaybe(r); },
                 function (r) { return sameOrig(r); },
                 function (r) { return sameTitle(r) && typeOk(r); }
             ];
@@ -606,7 +536,7 @@
         // Без «#» — від 5 цифр, щоб не сплутати з назвами на кшталт «1917».
         postId: function (text) {
             var m = String(text || '').match(/^\s*(?:#\s*(\d+)|(\d{5,}))\s*$/) ||
-                String(text || '').match(/\/(\d+)-[^\/]*\.html/);
+                String(text || '').match(/\/(\d+)-[^/]*\.html/);
             return m ? parseInt(m[1] || m[2], 10) : 0;
         }
     };
@@ -693,16 +623,10 @@
                         saveChoice(choice);
                         self.display();
                     }
-                } else if (type === 'sort') {
-                    // Джерело одне — Filmix, тож просто закриваємо меню.
-                    Lampa.Select.close();
-                    self.start();
                 }
             };
 
-            if (filter.addButtonBack) filter.addButtonBack();
-
-            filter.render().find('.filter--sort span').text('Джерело');
+            filter.addButtonBack();
 
             files.appendFiles(scroll.render());
             files.appendHead(filter.render());
@@ -734,21 +658,11 @@
                 var id = Parser.postId(object.search);
                 if (id) return this.openPost(id, true);
 
-                // Додаємо знахідки сайту: там бувають новинки, яких пошук API ще не бачить.
-                var addSite = function (all, err) {
-                    api.siteSearch(object.search, function (extra) {
-                        merge(all, extra);
-                        if (all.length === 1) self.openPost(all[0].id, true);
-                        else if (all.length) self.similars(all);
-                        else if (err) self.fail(err);
-                        else self.empty('За запитом «' + object.search + '» нічого не знайдено');
-                    });
-                };
                 api.search(object.search, function (results) {
-                    addSite(results);
-                }, function (err) {
-                    addSite([], err);
-                });
+                    if (results.length === 1) self.openPost(results[0].id, true);
+                    else if (results.length) self.similars(results);
+                    else self.empty('За запитом «' + object.search + '» нічого не знайдено');
+                }, self.fail);
                 return;
             }
 
@@ -780,7 +694,7 @@
                         });
                     }
 
-                    return searchSite(queries.length - 1);
+                    return finishSearch();
                 }
 
                 api.search(queries[i], function (results) {
@@ -793,21 +707,6 @@
                 }, function (err) {
                     error = err;
                     next(i + 1);
-                });
-            }
-
-            // Пошук API нічого певного не дав — питаємо сайт (від російської назви до оригінальної).
-            function searchSite(i) {
-                if (i < 0) return finishSearch();
-
-                api.siteSearch(queries[i], function (results, failed) {
-                    if (failed) return finishSearch(); // сайт недоступний — не чекаємо ще раз
-                    if (results.length) answered = true;
-                    merge(collected, results);
-
-                    var match = Parser.pickMatch(movie, collected, { titles: extraTitles, final: false });
-                    if (match) self.openPost(match.id, true);
-                    else searchSite(i - 1);
                 });
             }
 
@@ -824,9 +723,14 @@
             next(0);
         };
 
-        this.getRussianTitle = function (call) {
+        // Чи є картка в TMDB (джерело cub використовує ті самі номери).
+        function fromTmdb() {
             var src = movie.source || 'tmdb';
-            if (!movie.id || (src !== 'tmdb' && src !== 'cub')) return call('');
+            return /^\d+$/.test(movie.id) && (src === 'tmdb' || src === 'cub');
+        }
+
+        this.getRussianTitle = function (call) {
+            if (!fromTmdb()) return call('');
 
             var screen = screenId;
             function done(title) {
@@ -902,29 +806,23 @@
             }
 
             filter.set('filter', select.length > 1 ? select : []);
-            filter.set('sort', [{ title: 'Filmix', source: 'filmix', selected: true }]);
 
             var chosen = [];
             if (filterItems && filterItems.season_current) chosen.push(filterItems.season_current);
             if (filterItems && filterItems.voice_current) chosen.push(filterItems.voice_current);
 
             filter.chosen('filter', chosen);
-            filter.chosen('sort', ['Filmix']);
 
-            bindFilterClicks();
+            bindFilterClick();
         };
 
         // Lampa вішає обробник кліку мишею лише на елементи, що вже мали клас «selector»
         // у момент появи в DOM (через MutationObserver). Кнопка «Фільтр» отримує цей клас
         // пізніше — тому перевставляємо її, щоб Lampa побачила і прив'язала клік.
-        function bindFilterClicks() {
-            filter.render().find('.filter--filter, .filter--sort, .filter--search').each(function () {
-                if (this.bind_events || !this.classList.contains('selector') || !this.parentNode) return;
-                var parent = this.parentNode;
-                var next = this.nextSibling;
-                parent.removeChild(this);
-                parent.insertBefore(this, next);
-            });
+        function bindFilterClick() {
+            var button = filter.render().find('.filter--filter')[0];
+            if (button.bind_events || !button.classList.contains('selector')) return;
+            button.parentNode.insertBefore(button, button.nextSibling);
         }
 
         /* ---------- відображення ---------- */
@@ -1011,13 +909,15 @@
                 voice_current: voice.voice
             });
 
+            // TMDB може відповідати до 10 секунд — не лишаємо екран порожнім.
+            this.activity.loader(true);
+
             var screen = screenId;
             this.getEpisodes(season.number, function (tmdb) {
                 if (screen !== screenId) return;
 
                 var max = getMaxQuality();
                 var playlist = [];
-                var rows = [];
 
                 voice.episodes.forEach(function (ep) {
                     var meta = find(tmdb, function (e) { return e.episode_number === ep.episode; });
@@ -1031,7 +931,6 @@
                     var row = {
                         item: {
                             title: episodeTitle(ep.episode, meta && meta.name),
-                            voice: voice.voice,
                             season: ep.season,
                             episode: ep.episode,
                             quality: s.best ? s.best + 'p' : '',
@@ -1053,11 +952,9 @@
                         }
                     };
 
-                    rows.push(row);
                     playlist.push(self.playElement(row, true));
+                    self.drawItem(row);
                 });
-
-                rows.forEach(function (row) { self.drawItem(row); });
 
                 self.finish();
             });
@@ -1068,8 +965,7 @@
             if (!(season > 0)) return call([]);
             if (tmdbEpisodes[season]) return call(tmdbEpisodes[season]);
 
-            var src = movie.source || 'tmdb';
-            if (typeof movie.id !== 'number' || !movie.name || (src !== 'tmdb' && src !== 'cub')) return call([]);
+            if (!movie.name || !fromTmdb()) return call([]);
 
             Lampa.Api.sources.tmdb.get('tv/' + movie.id + '/season/' + season, {}, function (data) {
                 tmdbEpisodes[season] = (data && data.episodes) || [];
@@ -1089,11 +985,10 @@
                 timeline: row.timeline
             };
             if (!forPlaylist) el.card = movie;
+            // Lampa викликає callback, коли на цю серію перейшли в самому плеєрі.
+            else el.callback = function () { row.mark(); };
             if (s.quality) el.quality = s.quality;
             HttpFallback.attach(el, row.playlist);
-
-            var subs = Parser.subtitles(row.item.entry.raw);
-            if (subs.length) el.subtitles = subs;
 
             if (serial) {
                 el.season = row.item.season;
@@ -1150,7 +1045,8 @@
                     Lampa.Storage.set(KEY.viewed, list);
                 }
                 setViewedIcon(true);
-                if (row.onMark) row.onMark();
+                last = html[0]; // після закриття плеєра фокус — на останній увімкненій серії
+                row.onMark();
             };
 
             row.unmark = function () {
@@ -1194,7 +1090,7 @@
             // Плейлист — для ручного перемикання серій у плеєрі. Його елементи — окремі
             // об'єкти, а НЕ сам `first`: інакше first.playlist містить first, і зовнішній
             // плеєр (iOS) падає на JSON.stringify з «cyclic structures».
-            var list = row.playlist && row.playlist.length > 1 ? row.playlist.slice() : [this.playElement(row, true)];
+            var list = row.playlist || [this.playElement(row, true)];
 
             if (list.length > 1) first.playlist = list;
 
@@ -1340,7 +1236,7 @@
             });
             images = [];
             scroll.clear();
-            scroll.reset && scroll.reset();
+            scroll.reset();
         };
 
         /* ---------- керування пультом ---------- */
@@ -1397,7 +1293,7 @@
             this.reset();
             files.destroy();
             scroll.destroy();
-            filter.destroy && filter.destroy();
+            filter.destroy();
             post = null;
             parsed = null;
         };

@@ -184,16 +184,6 @@ test('пошук: номер або посилання Filmix', function () {
     assert.strictEqual(Parser.postId('Гарри Поттер'), 0);
 });
 
-test('пошук сайту: серіал знаходиться і без позначки типу', function () {
-    var site = Parser.siteResults({ posts: [
-        { id: 188826, title: '<b>Гарри Поттер</b>', original_name: '', alt_name: 'v-garri-potter-2026' },
-        { id: 5, title: 'Гарри Поттер', link: 'https://filmix.gg/film/x/5-a-2026.html', year: 2026 }
-    ] });
-    assert.strictEqual(site[0].year, 2026);
-    assert.strictEqual(Parser.pickMatch(potterCard, potter.slice(0, 2).concat(site), { final: false }).id, 188826);
-    assert.strictEqual(Parser.siteResults(null).length, 0);
-});
-
 test('назва серії: безликі назви TMDB не дублюються, справжні лишаються', function () {
     var t = sandbox.fxonline.episodeTitle;
     ['Серія 1', 'Episode 1', '1 серия', '1-ша серія', '', undefined].forEach(function (n) {
@@ -290,12 +280,6 @@ test('елемент плеєра без циклів у JSON (зовнішні 
     var first = playerItem(1, '', list);
     first.playlist = list;
     assert.strictEqual(JSON.parse(JSON.stringify(first)).playlist.length, 2);
-});
-
-test('субтитри: формати', function () {
-    assert.strictEqual(Parser.subtitles({}).length, 0);
-    assert.strictEqual(Parser.subtitles({ subtitles: { ukr: 'http://a/b.vtt' } })[0].label, 'ukr');
-    assert.strictEqual(Parser.subtitles({ subs: [{ label: 'EN', url: 'http://a/en.srt' }] })[0].url, 'http://a/en.srt');
 });
 
 test('серіал: «сезон» з ключем -1 без sXXeYY → без номера сезону', function () {
