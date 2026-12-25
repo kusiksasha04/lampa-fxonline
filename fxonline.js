@@ -7,7 +7,7 @@
  *   - додає розділ «FX Онлайн (Filmix)» у налаштування: авторизація кодом, токен, статус, якість.
  *
  * Токен зберігається лише локально (localStorage цього пристрою) і надсилається
- * тільки на адресу API Filmix. Жодних сторонніх проксі чи серверів.
+ * тільки на адресу API Filmix (або вашого проксі). Запасний пошук іде на сайт Filmix без токена.
  *
  * Синтаксис навмисно ES5 (var, function), щоб плагін працював на старих Smart TV.
  */
@@ -17,7 +17,7 @@
     if (window.fxonline_plugin_loaded) return;
     window.fxonline_plugin_loaded = true;
 
-    var VERSION = '1.3.0';
+    var VERSION = '1.3.1';
     var COMPONENT = 'fxonline';
     var TITLE = 'FX Онлайн';
 
@@ -53,6 +53,12 @@
         }
     }
 
+    function isEmpty(obj) {
+        var empty = true;
+        each(obj, function () { empty = false; });
+        return empty;
+    }
+
     function keysSortedNumeric(obj) {
         var keys = [];
         each(obj, function (k) { keys.push(k); });
@@ -79,6 +85,13 @@
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;')
             .replace(/\$/g, '&#36;');
+    }
+
+    // Рядок «★ 8.1 ● дата ● озвучка» для шаблону.
+    function infoLine(parts, rating) {
+        var html = parts.map(function (i) { return '<span>' + esc(i) + '</span>'; });
+        if (rating) html.unshift('<span class="fxo-rate">★ ' + esc(rating) + '</span>');
+        return html.join('<span class="fxo-split">●</span>');
     }
 
     function normalize(str) {
@@ -114,6 +127,17 @@
             return Lampa.Utils.hash([season, season > 10 ? ':' : '', episode, movie.original_name || movie.original_title].join(''));
         }
         return Lampa.Utils.hash(movie.original_title || movie.original_name || '');
+    }
+
+    // «Серія 5 — Назва». Безликі назви TMDB («Серія 5», «Episode 5», «5 серия») не дублюємо.
+    function episodeTitle(number, name) {
+        name = String(name || '').trim();
+        var generic = /^(?:(?:серія|епізод|серия|эпизод|episode)\s*\d+|\d+[\s\-а-яіїє]*\s(?:серія|епізод|серия|эпизод))$/i.test(name);
+        return 'Серія ' + number + (name && !generic ? ' — ' + name : '');
+    }
+
+    function pad2(number) {
+        return number < 10 ? '0' + number : String(number);
     }
 
     function cardKey(movie) {
@@ -212,7 +236,7 @@
         };
 
         // Запасний пошук через сайт. Токен сюди не передається.
-        // Помилка (блокування, CORS у браузері) — не критична: просто порожній список.
+        // Помилка (блокування, CORS у браузері) не критична: ok([], true).
         this.siteSearch = function (query, ok) {
             var headers = { 'X-Requested-With': 'XMLHttpRequest' };
             if (Lampa.Platform.is('android')) headers.Referer = SITE;
@@ -221,7 +245,7 @@
             network.native(SITE + 'api/v2/suggestions?search_word=' + encodeURIComponent(query), function (data) {
                 ok(Parser.siteResults(toJSON(data)));
             }, function () {
-                ok([]);
+                ok([], true);
             }, false, { headers: headers });
         };
 
@@ -289,21 +313,12 @@
             };
         },
 
-        hasLinks: function (post) {
-            var pl = post && post.player_links;
-            if (!pl) return false;
-            var has = false;
-            each(pl.movie, function () { has = true; });
-            each(pl.playlist, function () { has = true; });
-            return has;
+        isSerial: function (post) {
+            return !isEmpty(post && post.player_links && post.player_links.playlist);
         },
 
-        isSerial: function (post) {
-            var pl = post && post.player_links;
-            if (!pl || !pl.playlist) return false;
-            var has = false;
-            each(pl.playlist, function () { has = true; });
-            return has;
+        hasLinks: function (post) {
+            return Parser.isSerial(post) || !isEmpty(post && post.player_links && post.player_links.movie);
         },
 
         // → [{ voice, qualities, url(q) }]
@@ -560,7 +575,9 @@
         var shown = false;
         var images = [];
         var tmdbEpisodes = {};
-        var destroyed = false;
+        // Номер поточного екрана: змінюється при кожному очищенні, щоб запізніла
+        // відповідь TMDB не домалювала серії до вже іншого списку.
+        var screenId = 0;
 
         /* ---------- вибір (збережений per-картка) ---------- */
 
@@ -621,7 +638,7 @@
                         self.display();
                     }
                 } else if (type === 'sort') {
-                    // Поки одне джерело — Filmix. Структура готова для інших балансерів.
+                    // Джерело одне — Filmix, тож просто закриваємо меню.
                     Lampa.Select.close();
                     self.start();
                 }
@@ -661,18 +678,21 @@
                 var id = Parser.postId(object.search);
                 if (id) return this.openPost(id, true);
 
-                var show = function (results) {
-                    // Додаємо знахідки сайту: там бувають новинки, яких пошук API ще не бачить.
+                // Додаємо знахідки сайту: там бувають новинки, яких пошук API ще не бачить.
+                var addSite = function (all, err) {
                     api.siteSearch(object.search, function (extra) {
-                        if (destroyed) return;
-                        var all = results.slice();
                         merge(all, extra);
-                        if (!all.length) return self.empty('За запитом «' + object.search + '» нічого не знайдено');
                         if (all.length === 1) self.openPost(all[0].id, true);
-                        else self.similars(all);
+                        else if (all.length) self.similars(all);
+                        else if (err) self.fail(err);
+                        else self.empty('За запитом «' + object.search + '» нічого не знайдено');
                     });
                 };
-                api.search(object.search, show, self.fail);
+                api.search(object.search, function (results) {
+                    addSite(results);
+                }, function (err) {
+                    addSite([], err);
+                });
                 return;
             }
 
@@ -724,8 +744,8 @@
             function searchSite(i) {
                 if (i < 0) return finishSearch();
 
-                api.siteSearch(queries[i], function (results) {
-                    if (destroyed) return;
+                api.siteSearch(queries[i], function (results, failed) {
+                    if (failed) return finishSearch(); // сайт недоступний — не чекаємо ще раз
                     if (results.length) answered = true;
                     merge(collected, results);
 
@@ -752,8 +772,9 @@
             var src = movie.source || 'tmdb';
             if (!movie.id || (src !== 'tmdb' && src !== 'cub')) return call('');
 
+            var screen = screenId;
             function done(title) {
-                if (!destroyed) call(title);
+                if (screen === screenId) call(title);
             }
 
             Lampa.Api.sources.tmdb.get((movie.name ? 'tv/' : 'movie/') + movie.id, { langs: 'ru' }, function (data) {
@@ -869,17 +890,9 @@
             var max = getMaxQuality();
             var choice = getChoice();
 
-            var items = parsed.map(function (entry) {
-                var s = Parser.streams(entry, max);
-                return {
-                    title: entry.voice,
-                    voice: entry.voice,
-                    quality: s.best ? s.best + 'p' : '',
-                    entry: entry
-                };
-            });
-
-            items.forEach(function (item) {
+            parsed.forEach(function (entry) {
+                var best = Parser.streams(entry, max).best;
+                var item = { title: entry.voice, voice: entry.voice, quality: best ? best + 'p' : '', entry: entry };
                 var hash = hashTimeline(movie);
                 var info = [];
                 if (movie.release_date) info.push(Lampa.Utils.parseTime(movie.release_date).full);
@@ -893,7 +906,6 @@
                     info: info,
                     image: movie.backdrop_path ? Lampa.TMDB.image('t/p/w300' + movie.backdrop_path) : '',
                     focus: choice.movie_voice === item.voice,
-                    playlist: null,
                     onMark: function () {
                         var c = getChoice();
                         c.movie_voice = item.voice;
@@ -943,7 +955,10 @@
                 voice_current: voice.voice
             });
 
+            var screen = screenId;
             this.getEpisodes(season.number, function (tmdb) {
+                if (screen !== screenId) return;
+
                 var max = getMaxQuality();
                 var playlist = [];
                 var rows = [];
@@ -952,16 +967,14 @@
                     var meta = find(tmdb, function (e) { return e.episode_number === ep.episode; });
                     var s = Parser.streams(ep, max);
                     var hash = hashTimeline(movie, ep.season, ep.episode);
-                    var title = 'Серія ' + ep.episode + (meta && meta.name && meta.name.indexOf(String(ep.episode)) === -1 ? ' — ' + meta.name : '');
 
                     var info = [];
-                    if (meta && meta.vote_average) info.push('<span class="fxo-rate">★ ' + parseFloat(meta.vote_average).toFixed(1) + '</span>');
                     if (meta && meta.air_date) info.push(Lampa.Utils.parseTime(meta.air_date).full);
                     info.push(voice.voice);
 
                     var row = {
                         item: {
-                            title: title,
+                            title: episodeTitle(ep.episode, meta && meta.name),
                             voice: voice.voice,
                             season: ep.season,
                             episode: ep.episode,
@@ -971,6 +984,7 @@
                         hash_viewed: Lampa.Utils.hash(hash + '|' + voice.voice),
                         timeline: Lampa.Timeline.view(hash, Lampa.Timeline.link(movie, ep.season, ep.episode)),
                         time: meta && meta.runtime ? Lampa.Utils.secondsToTime(meta.runtime * 60, true) : '',
+                        rating: meta && meta.vote_average ? parseFloat(meta.vote_average).toFixed(1) : '',
                         info: info,
                         image: meta && meta.still_path ? Lampa.TMDB.image('t/p/w300' + meta.still_path) : '',
                         episode_number: ep.episode,
@@ -1039,10 +1053,7 @@
                 title: esc(item.title),
                 time: esc(row.time || ''),
                 quality: esc(item.quality),
-                info: row.info.map(function (i) {
-                    // рейтинг уже містить безпечну розмітку, решту екрануємо
-                    return i.indexOf('<span class="fxo-rate">') === 0 ? i : '<span>' + esc(i) + '</span>';
-                }).join('<span class="fxo-split">●</span>')
+                info: infoLine(row.info, row.rating)
             });
 
             var imgBox = html.find('.fxo-item__img');
@@ -1050,7 +1061,7 @@
             // Прибрати лоадер і показати номер серії (для серіалів).
             function imageDone() {
                 loader.remove();
-                if (row.episode_number) imgBox.append('<div class="fxo-item__episode">' + ('0' + row.episode_number).slice(-2) + '</div>');
+                if (row.episode_number) imgBox.append('<div class="fxo-item__episode">' + pad2(row.episode_number) + '</div>');
             }
 
             if (row.image) {
@@ -1207,7 +1218,7 @@
                 var name = r.title + (r.original_title && r.original_title !== r.title ? ' / ' + r.original_title : '');
                 var html = Lampa.Template.get('fxo_folder', {
                     title: esc(name),
-                    info: info.map(function (i) { return '<span>' + esc(i) + '</span>'; }).join('<span class="fxo-split">●</span>')
+                    info: infoLine(info)
                 });
 
                 html.on('hover:enter', function () {
@@ -1263,6 +1274,7 @@
         };
 
         this.reset = function () {
+            screenId++;
             last = false;
             images.forEach(function (img) {
                 img.onload = function () {};
@@ -1324,7 +1336,6 @@
         this.stop = function () {};
 
         this.destroy = function () {
-            destroyed = true;
             api.clear();
             this.reset();
             files.destroy();
@@ -1732,7 +1743,8 @@
     // Версія і парсер доступні ззовні — для автоперевірок (tools/check.js).
     window.fxonline = {
         version: VERSION,
-        parser: Parser
+        parser: Parser,
+        episodeTitle: episodeTitle
     };
 
     if (window.appready) start();
