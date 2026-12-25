@@ -210,6 +210,16 @@ test('посилання: порожні player_links', function () {
     assert.strictEqual(Parser.hasLinks(serial), true);
 });
 
+test('webOS: https → http у всіх якостях, без webOS посилання не змінюються', function () {
+    var ep = Parser.episodeLink({ link: 'https://cdn.example/s/X/s01e01_%s.mp4', qualities: [720, 480] });
+    var tv = Parser.streams(ep, 2160, true);
+    assert.strictEqual(tv.url, 'http://cdn.example/s/X/s01e01_720.mp4');
+    assert.strictEqual(tv.quality['720p'], 'http://cdn.example/s/X/s01e01_720.mp4');
+    assert.strictEqual(tv.quality['480p'], 'http://cdn.example/s/X/s01e01_480.mp4');
+    assert.strictEqual(Parser.streams(ep, 2160).url, 'https://cdn.example/s/X/s01e01_720.mp4');
+    assert.strictEqual(Parser.streams(ep, 2160).quality['480p'], 'https://cdn.example/s/X/s01e01_480.mp4');
+});
+
 test('субтитри: формати', function () {
     assert.strictEqual(Parser.subtitles({}).length, 0);
     assert.strictEqual(Parser.subtitles({ subtitles: { ukr: 'http://a/b.vtt' } })[0].label, 'ukr');
